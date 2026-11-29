@@ -68,6 +68,34 @@ const resetPasswordSchema = z
   })
   .strict();
 
+const updateProfileSchema = z
+  .object({
+    name: z.string().trim().min(2).max(100).optional(),
+    scoliosis_type: z
+      .enum(["THORACIC", "LUMBAR", "S_CURVE"])
+      .nullable()
+      .optional(),
+    target_daily_exercise_min: z
+      .number()
+      .int()
+      .min(1)
+      .max(240)
+      .nullable()
+      .optional(),
+    posture_alert_threshold_sec: z
+      .number()
+      .int()
+      .min(3)
+      .max(300)
+      .nullable()
+      .optional(),
+    exercise_guidance_restricted: z.boolean().optional(),
+  })
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one profile field must be provided",
+  });
+
 export const validateRegister = validate(registerSchema);
 export const validateLogin = validate(loginSchema);
 export const validateVerifyEmail = validate(verifyEmailSchema);
@@ -76,3 +104,4 @@ export const validateRequestPasswordReset = validate(
   requestPasswordResetSchema,
 );
 export const validateResetPassword = validate(resetPasswordSchema);
+export const validateUpdateProfile = validate(updateProfileSchema);

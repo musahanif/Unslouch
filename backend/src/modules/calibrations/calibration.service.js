@@ -55,6 +55,10 @@ export const calibrationService = {
       data.pitchStdDev > MAX_STANDARD_DEVIATION_DEG ||
       data.rollStdDev > MAX_STANDARD_DEVIATION_DEG
     ) {
+      await calibrationRepository.cancelCommandForDevice(
+        deviceId,
+        data.commandId,
+      );
       throw new AppError(
         "Calibration is unstable. Keep the device still in a neutral upright standing pose and try again.",
         422,
@@ -75,6 +79,36 @@ export const calibrationService = {
     }
 
     return result;
+  },
+
+  async getLatestCommandStatus(userId, deviceId) {
+    const device = await deviceRepository.findOwnedByUser(deviceId, userId);
+
+    if (!device) {
+      throw new AppError("Device was not found", 404);
+    }
+
+    await calibrationRepository.expirePendingForDevice(deviceId);
+    return calibrationRepository.findLatestCommandForDevice(deviceId);
+  },
+
+  async cancelCalibrationRequest(userId, deviceId) {
+    const device = await deviceRepository.findOwnedByUser(deviceId, userId);
+
+    if (!device) {
+      throw new AppError("Device was not found", 404);
+    }
+
+    const result = await calibrationRepository.cancelOpenForDevice(deviceId);
+    return { cancelledCount: result.count };
+  },
+
+  async failDeviceCalibration(deviceId, commandId) {
+    const result = await calibrationRepository.cancelCommandForDevice(
+      deviceId,
+      commandId,
+    );
+    return { cancelledCount: result.count };
   },
 
   async getActiveCalibration(userId, deviceId) {

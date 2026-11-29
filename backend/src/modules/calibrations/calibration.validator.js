@@ -49,3 +49,24 @@ const calibrationResultSchema = z
 export const validateCalibrationRequest = validate(calibrationRequestSchema);
 
 export const validateCalibrationResult = validate(calibrationResultSchema);
+
+const commandIdParamSchema = z
+  .object({
+    commandId: z.string().cuid("Calibration command ID is invalid"),
+  })
+  .strict();
+
+export const validateCommandIdParam = (req, _res, next) => {
+  const result = commandIdParamSchema.safeParse(req.params);
+  if (!result.success) {
+    next(
+      new AppError(
+        result.error.issues[0]?.message ?? "Calibration command ID is invalid",
+        400,
+      ),
+    );
+    return;
+  }
+  req.validatedParams = result.data;
+  next();
+};

@@ -144,9 +144,18 @@ export const exerciseService = {
   },
 
   async listUserRecommendations(user, limit) {
+    const completedSessions = await sessionRepository.listForUser(
+      user.user_id,
+      50,
+    );
+    const hasCompletedSession = completedSessions.some(
+      (s) => s.status === "COMPLETED",
+    );
+
     if (user.exercise_guidance_restricted) {
       return {
         recommendations: [],
+        hasCompletedSession,
         restricted: true,
         safetyNotice: CLINICAL_RESTRICTION_MESSAGE,
       };
@@ -155,6 +164,7 @@ export const exerciseService = {
     const recommendations = await exerciseRepository.listForUser(user.user_id, limit);
     return {
       recommendations,
+      hasCompletedSession,
       restricted: false,
       safetyNotice: SAFETY_NOTICE,
     };
@@ -182,5 +192,30 @@ export const exerciseService = {
       is_completed: isCompleted,
       completed_at: isCompleted ? new Date() : null,
     });
+  },
+
+  async logCatalogueCompletion(user, exerciseId, { durationPerformedSec, isCompleted }) {
+    if (user.exercise_guidance_restricted) {
+      throw new AppError(CLINICAL_RESTRICTION_MESSAGE, 403);
+    }
+
+    const exercise = await exerciseRepository.findExerciseById(exerciseId);
+    if (!exercise) {
+      throw new AppError("Exercise was not found", 404);
+    }
+
+    return exerciseRepository.createExerciseLog({
+      user_id: user.user_id,
+      exercise_id: exercise.exercise_id,
+      recommendation_id: null,
+      duration_performed_sec: durationPerformedSec ?? null,
+      is_completed: isCompleted,
+      completed_at: isCompleted ? new Date() : null,
+    });
+  },
+
+  async listUserLogs(user, limit) {
+    const logs = await exerciseRepository.listUserLogs(user.user_id, limit);
+    return { logs };
   },
 };

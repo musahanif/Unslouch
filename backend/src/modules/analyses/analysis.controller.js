@@ -22,3 +22,27 @@ export const getSessionAnalysis = async (req, res) => {
     },
   });
 };
+
+export const retrySessionAnalysis = async (req, res) => {
+  const result = await analysisRepository.retryForOwnedSession(
+    req.validatedParams.sessionId,
+    req.user.user_id,
+  );
+
+  if (!result) {
+    throw new AppError("Session analysis was not found", 404);
+  }
+
+  if (result.alreadyCompleted) {
+    throw new AppError("Completed analysis cannot be retried", 409);
+  }
+
+  return sendSuccess(res, {
+    message: result.alreadyQueued
+      ? "Session analysis is already queued"
+      : "Session analysis re-queued successfully",
+    data: {
+      analysis: result.analysis,
+    },
+  });
+};

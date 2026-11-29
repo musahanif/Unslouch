@@ -31,6 +31,7 @@ import {
   exerciseRoutes,
   recommendationRoutes,
 } from "./modules/exercises/exercise.routes.js";
+import { alertRoutes } from "./modules/alerts/alert.routes.js";
 
 const app = express();
 
@@ -69,6 +70,7 @@ const swaggerOptions = {
     "./src/modules/sessions/session.routes.js",
     "./src/modules/telemetry/telemetry.routes.js",
     "./src/modules/exercises/exercise.routes.js",
+    "./src/modules/alerts/alert.routes.js",
   ],
 };
 
@@ -89,17 +91,21 @@ app.get("/api/health", (_req, res) =>
 );
 
 //routes
-app.use("/api/auth", protectUserRoutesFromCsrf ,authRoutes);
+app.use("/api/auth", protectUserRoutesFromCsrf, authRoutes);
 app.use("/api/devices", protectUserRoutesFromCsrf, userDeviceRoutes);
 app.use("/api/device", firmwareDeviceRoutes);
-app.use("/api/devices",protectUserRoutesFromCsrf, userCalibrationRoutes);
-app.use("/api/device",firmwareCalibrationRoutes);
+app.use("/api/devices", protectUserRoutesFromCsrf, userCalibrationRoutes);
+app.use("/api/device", firmwareCalibrationRoutes);
 app.use("/api/sessions", protectUserRoutesFromCsrf, userSessionRoutes);
 app.use("/api/device", firmwareSessionRoutes);
 app.use("/api/telemetry", telemetryRoutes);
 app.use("/api/exercises", protectUserRoutesFromCsrf, exerciseRoutes);
-app.use("/api/exercise-recommendations", protectUserRoutesFromCsrf, recommendationRoutes);
-
+app.use(
+  "/api/exercise-recommendations",
+  protectUserRoutesFromCsrf,
+  recommendationRoutes,
+);
+app.use("/api/alerts", protectUserRoutesFromCsrf, alertRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);

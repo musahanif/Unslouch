@@ -208,7 +208,7 @@ describe("TC-17 | Real-time Posture — Negative: device disconnected (no auth h
 //  ANALYZE FULL SESSIONS  (TC-18 to TC-19)
 // =============================================================================
 describe("TC-18 | Analyze Session — Positive: completing an active session succeeds", () => {
-  test("returns 200 (FINISHING) and device finalize transitions session to COMPLETED", async () => {
+  test("returns 200 (FINISHING) and device finalize transitions session to PROCESSING with pending analysis", async () => {
     const { cookie, device, deviceAuthHeader } = await fullSetup(
       "UNSLOUCH-S007",
       "tester7@test.com",
@@ -234,16 +234,18 @@ describe("TC-18 | Analyze Session — Positive: completing an active session suc
     });
     expect(finishingSession.status).toBe("FINISHING");
 
-    // Device finalizes the session
+    // Device finalizes the session -> transitions to PROCESSING and queues SessionAnalysis
     const finalizeRes = await request
       .post(`/api/device/sessions/${sessionId}/finalize`)
       .set("Authorization", deviceAuthHeader);
     expect(finalizeRes.status).toBe(200);
 
-    const completedSession = await db.session.findUnique({
+    const finalizedSession = await db.session.findUnique({
       where: { session_id: sessionId },
+      include: { analysis: true },
     });
-    expect(completedSession.status).toBe("COMPLETED");
+    expect(finalizedSession.status).toBe("PROCESSING");
+    expect(finalizedSession.analysis?.status).toBe("PENDING");
   });
 });
 

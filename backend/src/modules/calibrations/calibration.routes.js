@@ -4,7 +4,10 @@ import { authenticate } from "../../middlewares/authMiddleware.js";
 import { authenticateDevice } from "../../middlewares/deviceAuthMiddleware.js";
 import { validateDeviceIdParam } from "../devices/device.validator.js";
 import {
+  cancelCalibrationRequest,
+  failDeviceCalibration,
   getActiveCalibration,
+  getLatestCalibrationRequest,
   getNextCalibrationRequest,
   requestCalibration,
   submitCalibration,
@@ -12,6 +15,7 @@ import {
 import {
   validateCalibrationRequest,
   validateCalibrationResult,
+  validateCommandIdParam,
 } from "./calibration.validator.js";
 
 const userCalibrationRoutes = Router();
@@ -107,6 +111,56 @@ userCalibrationRoutes.get(
   authenticate,
   validateDeviceIdParam,
   asyncHandler(getActiveCalibration),
+);
+
+/**
+ * @swagger
+ * /api/devices/{deviceId}/calibration-requests/latest:
+ *   get:
+ *     summary: Get the latest calibration request status for a device
+ *     tags: [User Calibrations]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: deviceId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Latest calibration command retrieved
+ */
+userCalibrationRoutes.get(
+  "/:deviceId/calibration-requests/latest",
+  authenticate,
+  validateDeviceIdParam,
+  asyncHandler(getLatestCalibrationRequest),
+);
+
+/**
+ * @swagger
+ * /api/devices/{deviceId}/calibration-requests/cancel:
+ *   post:
+ *     summary: Cancel any open calibration request for a device
+ *     tags: [User Calibrations]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: deviceId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Open calibration requests cancelled
+ */
+userCalibrationRoutes.post(
+  "/:deviceId/calibration-requests/cancel",
+  authenticate,
+  validateDeviceIdParam,
+  asyncHandler(cancelCalibrationRequest),
 );
 
 // Firmware Calibration Routes
@@ -215,6 +269,31 @@ firmwareCalibrationRoutes.post(
   authenticateDevice,
   validateCalibrationResult,
   asyncHandler(submitCalibration),
+);
+
+/**
+ * @swagger
+ * /api/device/calibration-requests/{commandId}/fail:
+ *   post:
+ *     summary: Report a local device calibration failure (e.g., movement or sensor error)
+ *     tags: [Firmware Calibrations]
+ *     security:
+ *       - deviceAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: commandId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Calibration failure recorded
+ */
+firmwareCalibrationRoutes.post(
+  "/calibration-requests/:commandId/fail",
+  authenticateDevice,
+  validateCommandIdParam,
+  asyncHandler(failDeviceCalibration),
 );
 
 export { userCalibrationRoutes, firmwareCalibrationRoutes };

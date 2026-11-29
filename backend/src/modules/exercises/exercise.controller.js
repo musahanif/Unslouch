@@ -43,3 +43,27 @@ export const logExerciseCompletion = async (req, res) => {
     data: { log },
   });
 };
+
+export const logCatalogueExerciseCompletion = async (req, res) => {
+  const log = await exerciseService.logCatalogueCompletion(
+    req.user,
+    req.validatedParams.exerciseId,
+    req.validatedBody,
+  );
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: "Exercise log recorded successfully",
+    data: { log },
+  });
+};
+
+export const listUserExerciseLogs = async (req, res) => {
+  const data = await exerciseService.listUserLogs(
+    req.user,
+    req.validatedQuery.limit,
+  );
+  return sendSuccess(res, {
+    message: "Exercise logs retrieved successfully",
+    data,
+  });
+};

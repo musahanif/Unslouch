@@ -8,6 +8,7 @@ model Exercise {
   duration_sec     Int?
   instructions     String?
   safety_note      String?
+  image_url        String?
 
   recommendations Exercise_Recomendation[]
   exercise_logs   Exercise_Log[]

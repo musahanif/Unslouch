@@ -10,6 +10,7 @@ const exerciseSelect = {
   duration_sec: true,
   instructions: true,
   safety_note: true,
+  image_url: true,
 };
 
 const recommendationSelect = {
@@ -78,6 +79,13 @@ export const exerciseRepository = {
     });
   },
 
+  findExerciseById(exerciseId) {
+    return prisma.exercise.findUnique({
+      where: { exercise_id: exerciseId },
+      select: exerciseSelect,
+    });
+  },
+
   findOwnedRecommendation(recommendationId, userId) {
     return prisma.exercise_Recomendation.findFirst({
       where: {
@@ -104,6 +112,26 @@ export const exerciseRepository = {
         completed_at: true,
         duration_performed_sec: true,
         is_completed: true,
+      },
+    });
+  },
+
+  listUserLogs(userId, limit = 100) {
+    return prisma.exercise_Log.findMany({
+      where: { user_id: userId, is_completed: true },
+      orderBy: { completed_at: "desc" },
+      take: limit,
+      select: {
+        log_id: true,
+        user_id: true,
+        exercise_id: true,
+        recommendation_id: true,
+        completed_at: true,
+        duration_performed_sec: true,
+        is_completed: true,
+        exercise: {
+          select: exerciseSelect,
+        },
       },
     });
   },

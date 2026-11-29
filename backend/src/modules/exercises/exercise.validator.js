@@ -30,6 +30,12 @@ const recommendationIdParamSchema = z
   })
   .strict();
 
+const exerciseIdParamSchema = z
+  .object({
+    exerciseId: z.string().cuid("Exercise ID is invalid"),
+  })
+  .strict();
+
 const createExerciseLogSchema = z
   .object({
     durationPerformedSec: z.number().int().min(1).max(7200).optional(),
@@ -45,6 +51,12 @@ export const validateListRecommendations = validate(
 
 export const validateRecommendationIdParam = validate(
   recommendationIdParamSchema,
+  "params",
+  "validatedParams",
+);
+
+export const validateExerciseIdParam = validate(
+  exerciseIdParamSchema,
   "params",
   "validatedParams",
 );

@@ -1,38 +1,27 @@
 import { request } from "@/lib/api/client";
+import type { DeviceCredential, PairedDevice } from "@/types/api";
 
-export type PairedDevice = {
-  device_id: string;
-  serial_number: string;
-  mac_address: string | null;
-  device_model: string | null;
-  firmware_version: string | null;
-  is_active: boolean;
-  paired_at: string | null;
-  battery_level: number | null;
-  last_seen_at: string | null;
-  last_synced_at: string | null;
-  created_at: string;
-  updated_at: string;
-};
+export type { DeviceCredential, PairedDevice };
 
-export type DeviceCredential = {
-  deviceId: string;
-  secret: string;
-  authorization: string;
-  expiresAt?: string;
-};
-
-export const pairDevice = async (
-  serialNumber: string,
-  setupCode: string,
-) =>
+export const pairDevice = (serialNumber: string, setupCode: string) =>
   request<{
     device: PairedDevice;
     credential: DeviceCredential;
   }>("/api/devices/pair", {
     method: "POST",
-    body: JSON.stringify({
-      serialNumber,
-      setupCode,
-    }),
+    body: JSON.stringify({ serialNumber, setupCode }),
+  });
+
+export const listDevices = () =>
+  request<{ devices: PairedDevice[] }>("/api/devices");
+
+export const getDevice = (deviceId: string) =>
+  request<{ device: PairedDevice }>(`/api/devices/${deviceId}`);
+
+export const rotateDeviceCredential = (deviceId: string) =>
+  request<{
+    device: PairedDevice;
+    credential: DeviceCredential;
+  }>(`/api/devices/${deviceId}/credentials/rotate`, {
+    method: "POST",
   });

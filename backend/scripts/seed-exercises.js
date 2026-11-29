@@ -13,6 +13,7 @@ const EXERCISES = [
       "Sit tall with both feet flat. Gently draw your chin back, roll your shoulders down and back, and squeeze your shoulder blades together for 5 seconds. Relax and repeat 8 times.",
     safety_note:
       "Keep movements slow and pain-free. Do not force your neck or shoulders.",
+    image_url: "/assets/exercises/posture-reset.jpg",
   },
   {
     code: "UPPER_BACK_MOBILITY",
@@ -26,6 +27,7 @@ const EXERCISES = [
       "Stand or sit upright, clasp hands loosely behind your lower back or rest hands on hips, gently lift your chest while breathing in smoothly for 4 seconds. Repeat 6 times.",
     safety_note:
       "Avoid arching your lower back excessively. Stop immediately if you feel sharp pain.",
+    image_url: "/assets/exercises/upper-back-mobility.jpg",
   },
   {
     code: "BEND_AWARENESS",
@@ -39,6 +41,7 @@ const EXERCISES = [
       "Stand with knees slightly soft and light core engagement. Hinge slowly forward a few degrees at the hips while keeping your spine long, then return upright. Repeat 8 times.",
     safety_note:
       "Keep range of motion small and controlled. Stop if any back discomfort occurs.",
+    image_url: "/assets/exercises/bend-awareness.jpg",
   },
   {
     code: "BREATHING_ALIGNMENT",
@@ -51,6 +54,7 @@ const EXERCISES = [
     instructions:
       "Stand upright with weight balanced evenly on both feet. Place one hand on your ribs and inhale slowly for 4 seconds, exhale for 6 seconds for 6–8 breaths.",
     safety_note: "Stop and sit down if you feel lightheaded or uncomfortable.",
+    image_url: "/assets/exercises/breathing-alignment.jpg",
   },
 ];
 

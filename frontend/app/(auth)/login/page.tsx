@@ -1,9 +1,12 @@
-import { Login } from "@/modules/auth/index";
+"use client";
 
-export default function Home() {
+import { Login } from "@/modules/auth";
+import { RedirectIfAuthenticated } from "@/providers/AuthProvider";
+
+export default function LoginPage() {
   return (
-    <>
+    <RedirectIfAuthenticated>
       <Login />
-    </>
+    </RedirectIfAuthenticated>
   );
 }

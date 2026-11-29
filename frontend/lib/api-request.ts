@@ -1,4 +1,4 @@
-export type RequestFailureKind = 'timeout' | 'network';
+export type RequestFailureKind = "timeout" | "network";
 
 export class RequestFailure extends Error {
   constructor(
@@ -6,7 +6,7 @@ export class RequestFailure extends Error {
     message: string,
   ) {
     super(message);
-    this.name = 'RequestFailure';
+    this.name = "RequestFailure";
   }
 }
 
@@ -30,25 +30,25 @@ export async function apiFetch(
   try {
     return await fetch(input, {
       ...init,
-      credentials: 'include',
+      credentials: "include",
       signal,
     });
   } catch (error) {
     if (timedOut) {
       throw new RequestFailure(
-        'timeout',
-        'Permintaan terlalu lama. Periksa koneksi Anda lalu coba lagi.',
+        "timeout",
+        "Request timed out. Check your connection and try again.",
       );
     }
 
-    if (error instanceof DOMException && error.name === 'AbortError') {
+    if (error instanceof DOMException && error.name === "AbortError") {
       throw error;
     }
 
     if (error instanceof TypeError) {
       throw new RequestFailure(
-        'network',
-        'Tidak dapat terhubung ke layanan. Periksa koneksi internet lalu coba lagi.',
+        "network",
+        "Could not reach the Unslouch server. Check your network and try again.",
       );
     }
 

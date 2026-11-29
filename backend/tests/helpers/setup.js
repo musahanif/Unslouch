@@ -19,6 +19,8 @@ export const TRUSTED_ORIGIN = "http://localhost:3000";
 // ── Teardown: wipe every table in dependency order ───────────────────────────
 export async function clearDatabase() {
   // Delete in reverse-FK order so constraints are not violated.
+  await db.sessionAnalysisWindow.deleteMany();
+  await db.sessionAnalysis.deleteMany();
   await db.rawSensorSample.deleteMany();
   await db.rawSensorBatch.deleteMany();
   await db.posture_telemetry_logs.deleteMany();

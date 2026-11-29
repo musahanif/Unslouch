@@ -11,6 +11,8 @@ import {
   safelyMatchesHash,
 } from "../utils/deviceCredentials.js";
 
+import { alertService } from "../modules/alerts/alert.service.js";
+
 const userMessageSchema = z.object({
   type: z.literal("subscribe"),
   deviceId: z.string().cuid(),
@@ -33,6 +35,8 @@ const allowedOrigins = env.CORS_ORIGIN.split(",")
 
 const clients = new Set();
 const lastDeviceStatusAt = new Map();
+const deviceLastSeenMs = new Map();
+const stalledUnknownDevices = new Set();
 
 const send = (socket, payload) => {
   if (socket.readyState === WebSocket.OPEN) {
@@ -91,11 +95,7 @@ const authenticateUserSocket = async (request) => {
     algorithms: ["HS256"],
   });
 
-  if (
-    typeof payload !== "object" ||
-    !payload.sub ||
-    !payload.email
-  ) {
+  if (typeof payload !== "object" || !payload.sub || !payload.email) {
     throw new Error("Authentication token is invalid");
   }
 
@@ -134,10 +134,7 @@ const authenticateDeviceSocket = async (request) => {
     !device.is_active ||
     device.credential_revoked_at ||
     !device.credential_hash ||
-    !safelyMatchesHash(
-      device.credential_hash,
-      hashDeviceSecret(secret),
-    )
+    !safelyMatchesHash(device.credential_hash, hashDeviceSecret(secret))
   ) {
     throw new Error("Device credential is invalid or revoked");
   }
@@ -198,25 +195,33 @@ const configureUserSocket = (socket, user) => {
       return;
     }
 
-    const device = await deviceRepository.findOwnedByUser(
-      result.data.deviceId,
-      user.user_id,
-    );
+    try {
+      const device = await deviceRepository.findOwnedByUser(
+        result.data.deviceId,
+        user.user_id,
+      );
 
-    if (!device) {
+      if (!device) {
+        send(socket, {
+          type: "error",
+          message: "Device was not found",
+        });
+        return;
+      }
+
+      socket.subscriptions.add(device.device_id);
+
+      send(socket, {
+        type: "subscribed",
+        deviceId: device.device_id,
+      });
+    } catch (error) {
+      console.error("User WebSocket subscribe failed:", error.message);
       send(socket, {
         type: "error",
-        message: "Device was not found",
+        message: "Unable to subscribe to device updates",
       });
-      return;
     }
-
-    socket.subscriptions.add(device.device_id);
-
-    send(socket, {
-      type: "subscribed",
-      deviceId: device.device_id,
-    });
   });
 };
 
@@ -224,6 +229,8 @@ const configureDeviceSocket = (socket, device) => {
   socket.clientType = "device";
   socket.deviceId = device.device_id;
   socket.isAlive = true;
+  deviceLastSeenMs.set(device.device_id, Date.now());
+  stalledUnknownDevices.delete(device.device_id);
 
   socket.on("pong", () => {
     socket.isAlive = true;
@@ -270,41 +277,59 @@ const configureDeviceSocket = (socket, device) => {
       return;
     }
 
-    const session = await sessionRepository.findActiveForDevice(
-      device.device_id,
-    );
+    try {
+      const session = await sessionRepository.findActiveForDevice(
+        device.device_id,
+      );
 
-    if (
-      !session ||
-      session.session_id !== data.sessionId ||
-      session.calibration_id !== data.calibrationId
-    ) {
+      if (
+        !session ||
+        session.session_id !== data.sessionId ||
+        session.calibration_id !== data.calibrationId
+      ) {
+        send(socket, {
+          type: "error",
+          message: "Session or calibration is not active for this device",
+        });
+        return;
+      }
+
+      lastDeviceStatusAt.set(device.device_id, now);
+      deviceLastSeenMs.set(device.device_id, now);
+      stalledUnknownDevices.delete(device.device_id);
+
+      const payload = {
+        type: "posture_status",
+        deviceId: device.device_id,
+        sessionId: data.sessionId,
+        calibrationId: data.calibrationId,
+        status: data.status,
+        pitchDeviation: data.pitchDeviation,
+        rollDeviation: data.rollDeviation,
+        batteryLevel: data.batteryLevel,
+        observedAt: data.observedAt.toISOString(),
+      };
+
+      broadcastPostureStatus(session.user_id, device.device_id, payload);
+
+      const alertPayload = await alertService.evaluatePostureStatus({
+        session,
+        status: data.status,
+        pitchDeviation: data.pitchDeviation,
+        rollDeviation: data.rollDeviation,
+        observedAt: data.observedAt,
+      });
+
+      if (alertPayload) {
+        broadcastPostureStatus(session.user_id, device.device_id, alertPayload);
+      }
+    } catch (error) {
+      console.error("Device WebSocket posture update failed:", error.message);
       send(socket, {
         type: "error",
-        message: "Session or calibration is not active for this device",
+        message: "Unable to process posture update",
       });
-      return;
     }
-
-    lastDeviceStatusAt.set(device.device_id, now);
-
-    const payload = {
-      type: "posture_status",
-      deviceId: device.device_id,
-      sessionId: data.sessionId,
-      calibrationId: data.calibrationId,
-      status: data.status,
-      pitchDeviation: data.pitchDeviation,
-      rollDeviation: data.rollDeviation,
-      batteryLevel: data.batteryLevel,
-      observedAt: data.observedAt.toISOString(),
-    };
-
-    broadcastPostureStatus(
-      session.user_id,
-      device.device_id,
-      payload,
-    );
   });
 };
 
@@ -321,10 +346,7 @@ export const attachRealtimeServer = (httpServer) => {
 
   httpServer.on("upgrade", (request, socket, head) => {
     void (async () => {
-      const url = new URL(
-        request.url,
-        `http://${request.headers.host}`,
-      );
+      const url = new URL(request.url, `http://${request.headers.host}`);
 
       try {
         if (url.pathname === "/ws/user") {
@@ -352,9 +374,29 @@ export const attachRealtimeServer = (httpServer) => {
             clients.add(ws);
             configureDeviceSocket(ws, device);
 
-            ws.on("close", () => {
+            ws.on("close", async () => {
               clients.delete(ws);
               lastDeviceStatusAt.delete(device.device_id);
+              deviceLastSeenMs.delete(device.device_id);
+              stalledUnknownDevices.delete(device.device_id);
+              const activeSession = await sessionRepository
+                .findActiveForDevice(device.device_id)
+                .catch(() => null);
+              if (activeSession) {
+                alertService.clearSessionState(activeSession.session_id);
+                broadcastPostureStatus(
+                  activeSession.user_id,
+                  device.device_id,
+                  {
+                    type: "posture_status",
+                    deviceId: device.device_id,
+                    sessionId: activeSession.session_id,
+                    calibrationId: activeSession.calibration_id,
+                    status: "UNKNOWN",
+                    observedAt: new Date().toISOString(),
+                  },
+                );
+              }
             });
 
             send(ws, {
@@ -373,6 +415,35 @@ export const attachRealtimeServer = (httpServer) => {
     })();
   });
 
+  // Watchdog: emit UNKNOWN within 10s when an active-session device stops streaming,
+  // while leaving the ACTIVE session intact in PostgreSQL so no data is lost.
+  const staleDeviceWatchdog = setInterval(() => {
+    const now = Date.now();
+    for (const [deviceId, lastSeen] of deviceLastSeenMs.entries()) {
+      if (now - lastSeen < 9_000 || stalledUnknownDevices.has(deviceId)) {
+        continue;
+      }
+      stalledUnknownDevices.add(deviceId);
+      void sessionRepository
+        .findActiveForDevice(deviceId)
+        .then((activeSession) => {
+          if (!activeSession) return;
+          alertService.clearSessionState(activeSession.session_id);
+          broadcastPostureStatus(activeSession.user_id, deviceId, {
+            type: "posture_status",
+            deviceId,
+            sessionId: activeSession.session_id,
+            calibrationId: activeSession.calibration_id,
+            status: "UNKNOWN",
+            observedAt: new Date().toISOString(),
+          });
+        })
+        .catch(() => undefined);
+    }
+  }, 3_000);
+
+  staleDeviceWatchdog.unref();
+
   const heartbeatTimer = setInterval(() => {
     for (const socket of clients) {
       if (socket.isAlive === false) {
@@ -390,6 +461,7 @@ export const attachRealtimeServer = (httpServer) => {
   return {
     close: () =>
       new Promise((resolve) => {
+        clearInterval(staleDeviceWatchdog);
         clearInterval(heartbeatTimer);
 
         for (const socket of clients) {

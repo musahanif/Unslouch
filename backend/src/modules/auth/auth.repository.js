@@ -9,6 +9,7 @@ const accountSelect = {
   scoliosis_type: true,
   target_daily_exercise_min: true,
   posture_alert_threshold_sec: true,
+  exercise_guidance_restricted: true,
   created_at: true,
   updated_at: true,
 };
@@ -37,6 +38,14 @@ export const authRepository = {
     return prisma.user.create({
       data,
       select: accountWithPasswordSelect,
+    });
+  },
+
+  updateUserProfile(userId, data) {
+    return prisma.user.update({
+      where: { user_id: userId },
+      data,
+      select: accountSelect,
     });
   },
 

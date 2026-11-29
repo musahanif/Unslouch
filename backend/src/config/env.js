@@ -41,6 +41,8 @@ const envSchema = z.object({
     })
     .default("http://localhost:8000"),
 
+  ML_SERVICE_TOKEN: z.string().min(1).default("unslouch-dev-ml-token"),
+
   ML_SERVICE_TIMEOUT_MS: z.coerce
     .number()
     .int()

@@ -64,3 +64,41 @@ export const getActiveCalibration = async (req, res) => {
     data: { calibration },
   });
 };
+
+export const getLatestCalibrationRequest = async (req, res) => {
+  const command = await calibrationService.getLatestCommandStatus(
+    req.user.user_id,
+    req.validatedParams.deviceId,
+  );
+
+  return sendSuccess(res, {
+    message: command
+      ? "Latest calibration request retrieved successfully"
+      : "No calibration requests found for this device",
+    data: { command },
+  });
+};
+
+export const cancelCalibrationRequest = async (req, res) => {
+  const result = await calibrationService.cancelCalibrationRequest(
+    req.user.user_id,
+    req.validatedParams.deviceId,
+  );
+
+  return sendSuccess(res, {
+    message: "Calibration request cancelled",
+    data: result,
+  });
+};
+
+export const failDeviceCalibration = async (req, res) => {
+  const result = await calibrationService.failDeviceCalibration(
+    req.device.device_id,
+    req.validatedParams.commandId,
+  );
+
+  return sendSuccess(res, {
+    message: "Calibration failure recorded",
+    data: result,
+  });
+};

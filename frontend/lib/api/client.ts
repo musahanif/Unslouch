@@ -4,19 +4,36 @@ export const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
   "http://localhost:5001";
 
+export const WS_URL = API_URL.replace(/^http/, "ws");
+
 type ApiResponse<T> = {
   success: boolean;
   message: string;
   data?: T;
-  errors?: Record<string, string>;
+  errors?: Record<string, unknown>;
 };
 
-const getErrorMessage = (payload: ApiResponse<unknown>) => {
-  const firstValidationError = payload.errors
-    ? Object.values(payload.errors)[0]
-    : undefined;
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly errors?: Record<string, unknown>,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
 
-  return firstValidationError ?? payload.message ?? "Request failed";
+const getErrorMessage = (payload: ApiResponse<unknown>) => {
+  if (payload.errors) {
+    for (const value of Object.values(payload.errors)) {
+      if (typeof value === "string" && value.trim()) {
+        return value;
+      }
+    }
+  }
+
+  return payload.message || "Request failed";
 };
 
 export async function request<T>(
@@ -31,10 +48,19 @@ export async function request<T>(
     },
   });
 
-  const payload = (await response.json()) as ApiResponse<T>;
+  let payload: ApiResponse<T>;
+  try {
+    payload = (await response.json()) as ApiResponse<T>;
+  } catch {
+    throw new ApiError("Unexpected response from server.", response.status);
+  }
 
   if (!response.ok || !payload.success) {
-    throw new Error(getErrorMessage(payload));
+    throw new ApiError(
+      getErrorMessage(payload),
+      response.status,
+      payload.errors,
+    );
   }
 
   return payload.data as T;

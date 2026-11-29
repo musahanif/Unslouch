@@ -196,12 +196,20 @@ export const analysisRepository = {
         result,
       });
 
+      const totalSlouchSec = result.windows.filter((w) => w.is_unfavorable).length;
+      const totalGoodPostureSec = Math.max(
+        0,
+        result.windows.length - totalSlouchSec,
+      );
+
       await tx.session.update({
         where: {
           session_id: analysis.session_id,
         },
         data: {
           status: "COMPLETED",
+          total_good_posture_sec: totalGoodPostureSec,
+          total_slouch_sec: totalSlouchSec,
         },
       });
     });
@@ -247,5 +255,67 @@ export const analysisRepository = {
         });
       }
     });
+  },
+
+  async retryForOwnedSession(sessionId, userId) {
+    const session = await prisma.session.findFirst({
+      where: {
+        session_id: sessionId,
+        user_id: userId,
+      },
+      select: {
+        session_id: true,
+        status: true,
+        analysis: {
+          select: analysisSelect,
+        },
+      },
+    });
+
+    if (!session || !session.analysis) {
+      return null;
+    }
+
+    if (
+      session.status === "COMPLETED" ||
+      session.analysis.status === "COMPLETED"
+    ) {
+      return { alreadyCompleted: true, analysis: session.analysis };
+    }
+
+    if (
+      session.analysis.status === "PENDING" ||
+      session.analysis.status === "PROCESSING"
+    ) {
+      return { alreadyQueued: true, analysis: session.analysis };
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const analysis = await tx.sessionAnalysis.update({
+        where: {
+          session_analysis_id: session.analysis.session_analysis_id,
+        },
+        data: {
+          status: "PENDING",
+          attempt_count: 0,
+          processing_started_at: null,
+          error_message: null,
+        },
+        select: analysisSelect,
+      });
+
+      await tx.session.update({
+        where: {
+          session_id: session.session_id,
+        },
+        data: {
+          status: "PROCESSING",
+        },
+      });
+
+      return analysis;
+    });
+
+    return { alreadyCompleted: false, alreadyQueued: false, analysis: updated };
   },
 };

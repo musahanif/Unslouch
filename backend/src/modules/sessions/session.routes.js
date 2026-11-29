@@ -10,13 +10,17 @@ import {
   listSessions,
   finalizeDeviceSession,
 } from "./session.controller.js";
-import { getSessionAnalysis } from "../analyses/analysis.controller.js";
+import {
+  getSessionAnalysis,
+  retrySessionAnalysis,
+} from "../analyses/analysis.controller.js";
 import { getSessionRecommendations } from "../exercises/exercise.controller.js";
 import {
   validateCreateSession,
   validateListSessions,
   validateSessionIdParam,
 } from "./session.validator.js";
+import { getSessionAlerts } from "../alerts/alert.routes.js";
 
 const userSessionRoutes = Router();
 const firmwareSessionRoutes = Router();
@@ -197,12 +201,97 @@ userSessionRoutes.get(
   asyncHandler(getSessionAnalysis),
 );
 
+/**
+ * @swagger
+ * /api/sessions/{sessionId}/analysis/retry:
+ *   post:
+ *     summary: Re-queue a failed ML session analysis
+ *     tags: [User Sessions]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: sessionId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Analysis re-queued for worker processing
+ *       404:
+ *         description: Session analysis not found
+ *       409:
+ *         description: Completed analysis cannot be retried
+ */
+userSessionRoutes.post(
+  "/:sessionId/analysis/retry",
+  authenticate,
+  validateSessionIdParam,
+  asyncHandler(retrySessionAnalysis),
+);
 
+/**
+ * @swagger
+ * /api/sessions/{sessionId}/recommendations:
+ *   get:
+ *     summary: Get exercise recommendations generated for a completed session
+ *     tags: [User Sessions]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: sessionId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The CUID of the session
+ *     responses:
+ *       200:
+ *         description: Session exercise recommendations retrieved successfully
+ *       400:
+ *         description: Invalid session ID format
+ *       401:
+ *         description: Authentication cookie is missing, expired, or invalid
+ *       404:
+ *         description: Session was not found or is not owned by the user
+ */
 userSessionRoutes.get(
   "/:sessionId/recommendations",
   authenticate,
   validateSessionIdParam,
   asyncHandler(getSessionRecommendations),
+);
+
+/**
+ * @swagger
+ * /api/sessions/{sessionId}/alerts:
+ *   get:
+ *     summary: Get live posture alerts triggered during a session
+ *     tags: [User Sessions]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: sessionId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The CUID of the session
+ *     responses:
+ *       200:
+ *         description: Session alerts retrieved successfully
+ *       400:
+ *         description: Invalid session ID format
+ *       401:
+ *         description: Authentication cookie is missing, expired, or invalid
+ *       404:
+ *         description: Session was not found or is not owned by the user
+ */
+userSessionRoutes.get(
+  "/:sessionId/alerts",
+  authenticate,
+  validateSessionIdParam,
+  asyncHandler(getSessionAlerts),
 );
 
 /**
@@ -317,7 +406,7 @@ firmwareSessionRoutes.get(
  *         description: Session was not found
  *       409:
  *         description: Session is not in FINISHING state or does not belong to this device
- */ 
+ */
 firmwareSessionRoutes.post(
   "/sessions/:sessionId/finalize",
   authenticateDevice,

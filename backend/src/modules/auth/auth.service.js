@@ -27,6 +27,7 @@ const toSafeAccount = (account) => ({
   scoliosis_type: account.scoliosis_type,
   target_daily_exercise_min: account.target_daily_exercise_min,
   posture_alert_threshold_sec: account.posture_alert_threshold_sec,
+  exercise_guidance_restricted: Boolean(account.exercise_guidance_restricted),
   created_at: account.created_at,
   updated_at: account.updated_at,
 });
@@ -203,5 +204,10 @@ export const authService = {
 
   getProfile(account) {
     return toSafeAccount(account);
+  },
+
+  async updateProfile(userId, data) {
+    const updated = await authRepository.updateUserProfile(userId, data);
+    return toSafeAccount(updated);
   },
 };

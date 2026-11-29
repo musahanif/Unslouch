@@ -1,9 +1,12 @@
-import { Register } from "@/modules/auth/index";
+"use client";
 
-export default function Home() {
+import { Register } from "@/modules/auth";
+import { RedirectIfAuthenticated } from "@/providers/AuthProvider";
+
+export default function RegisterPage() {
   return (
-    <>
+    <RedirectIfAuthenticated>
       <Register />
-    </>
+    </RedirectIfAuthenticated>
   );
 }

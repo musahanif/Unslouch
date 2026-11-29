@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Unslouch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Konkhmer+Sleokchher&family=Plus+Jakarta+Sans:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="phone" id="app">
+
+    <!-- ============ Welcome (Figma 1:5) ============ -->
+    <section class="screen screen--welcome" data-screen="welcome">
+      <img class="ring" src="assets/welcome-ring-outer.svg" width="356" height="356" alt="" style="left:-154px; top:150px" />
+      <img class="ring" src="assets/welcome-ring-inner.svg" width="316" height="316" alt="" style="left:-134px; top:170px" />
+      <img class="ring" src="assets/welcome-ring-outer.svg" width="356" height="356" alt="" style="left:191px; top:-100px" />
+      <img class="ring" src="assets/welcome-ring-small.svg" width="291" height="291" alt="" style="left:224px; top:-68px" />
+
+      <div class="welcome-sheet">
+        <h1 class="welcome-title">Welcome to Unslouch</h1>
+        <p class="welcome-sub">Let’s get started!</p>
+        <div class="welcome-actions">
+          <button class="btn btn--primary" data-go="register">Create Account</button>
+          <button class="link-btn" data-go="signin">I already have an account</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Sign In (Figma 11:44) ============ -->
+    <section class="screen screen--auth" data-screen="signin">
+      <div class="auth-blobs" aria-hidden="true"><span></span><span></span><span></span></div><div class="auth-bg" aria-hidden="true"></div>
+      <form class="auth-col auth-col--signin" data-form="signin" novalidate>
+        <h1 class="h-display h-trim">Sign In</h1>
+        <div class="field-stack mt-signin-fields">
+          <input class="input" type="text" name="user" placeholder="Email / Username" autocomplete="username" />
+          <input class="input" type="password" name="password" placeholder="Password" autocomplete="current-password" />
+        </div>
+        <button type="button" class="forgot-link" data-go="forgot">Forgot password?</button>
+        <button type="submit" class="btn btn--primary btn--inset mt-signin-btn">Sign In</button>
+
+        <div class="or-divider mt-signin-or"><span></span><em>or</em><span></span></div>
+
+        <button type="button" class="btn btn--primary btn--social btn--inset" data-social>
+          <img src="assets/icon-google.svg" width="22" height="24" alt="" /> Continue with Google
+        </button>
+        <button type="button" class="btn btn--primary btn--social btn--inset mt-26" data-social>
+          <img src="assets/icon-apple.svg" width="20" height="24" alt="" /> Continue with Apple
+        </button>
+      </form>
+    </section>
+
+    <!-- ============ Register (Figma 4:49) ============ -->
+    <section class="screen screen--auth" data-screen="register">
+      <div class="auth-blobs" aria-hidden="true"><span></span><span></span><span></span></div><div class="auth-bg" aria-hidden="true"></div>
+      <form class="auth-col auth-col--register" data-form="register" novalidate>
+        <h1 class="h-display h-trim">Create an Account</h1>
+        <p class="body-text body-text--black h-trim mt-7">Join Unslouch to track your journey!</p>
+        <div class="field-stack mt-register-fields">
+          <input class="input" type="text" name="username" placeholder="Username" autocomplete="username" />
+          <input class="input" type="email" name="email" placeholder="Email" autocomplete="email" />
+          <input class="input" type="password" name="password" placeholder="Password" autocomplete="new-password" />
+          <input class="input" type="password" name="password2" placeholder="Re-enter Password" autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn btn--primary btn--inset mt-22">Create Account</button>
+
+        <div class="or-divider mt-register-or"><span></span><em>or</em><span></span></div>
+
+        <button type="button" class="btn btn--primary btn--social btn--inset" data-social>
+          <img src="assets/icon-google.svg" width="22" height="24" alt="" /> Continue with Google
+        </button>
+        <button type="button" class="btn btn--primary btn--social btn--inset mt-26" data-social>
+          <img src="assets/icon-apple.svg" width="20" height="24" alt="" /> Continue with Apple
+        </button>
+      </form>
+    </section>
+
+    <!-- ============ Forgot Password (Figma 65:38) ============ -->
+    <section class="screen screen--auth" data-screen="forgot">
+      <div class="auth-blobs" aria-hidden="true"><span></span><span></span><span></span></div><div class="auth-bg" aria-hidden="true"></div>
+      <form class="flow-col" style="top:70px" data-form="forgot" novalidate>
+        <button type="button" class="back-link" data-go="signin">
+          <img src="assets/icon-arrow-left.svg" width="20" height="20" alt="" /> Back to Sign In
+        </button>
+        <div class="spacer" style="height:28px"></div>
+        <h1 class="h-display">Forgot Password</h1>
+        <p class="body-text">Enter the email linked to your Unslouch account and we'll send you a link to reset your password.</p>
+        <div class="spacer" style="height:12px"></div>
+        <input class="input" type="email" name="email" placeholder="Email" autocomplete="email" />
+        <div class="spacer" style="height:12px"></div>
+        <button type="submit" class="btn btn--primary">Send Reset Link</button>
+        <div class="spacer" style="height:4px"></div>
+        <p class="small-text center">Remembered your password? <button type="button" class="inline-link" data-go="signin">Sign In</button></p>
+      </form>
+    </section>
+
+    <!-- ============ Check Your Email (Figma 65:85) ============ -->
+    <section class="screen screen--auth" data-screen="check-email">
+      <div class="auth-blobs" aria-hidden="true"><span></span><span></span><span></span></div><div class="auth-bg" aria-hidden="true"></div>
+      <div class="flow-col flow-col--center" style="top:200px">
+        <div class="badge"><img src="assets/icon-mail.svg" width="44" height="44" alt="" /></div>
+        <div class="spacer" style="height:12px"></div>
+        <h1 class="h-display center">Check Your Email</h1>
+        <p class="body-text center">We sent a password reset link to<br /><strong data-bind="resetEmail">alex.rivera@unslouch.com</strong></p>
+        <div class="spacer" style="height:20px"></div>
+        <button class="btn btn--primary" data-go="reset-password">Open Email App</button>
+        <div class="spacer" style="height:4px"></div>
+        <p class="small-text center">Didn't receive it? <button type="button" class="inline-link" data-resend>Resend in 0:45</button></p>
+        <button type="button" class="back-link" data-go="signin">
+          <img src="assets/icon-arrow-left.svg" width="20" height="20" alt="" /> Back to Sign In
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ Set New Password (Figma 65:133) ============ -->
+    <section class="screen screen--auth" data-screen="reset-password">
+      <div class="auth-blobs" aria-hidden="true"><span></span><span></span><span></span></div><div class="auth-bg" aria-hidden="true"></div>
+      <form class="flow-col" style="top:70px" data-form="reset" novalidate>
+        <button type="button" class="back-link" data-go="signin">
+          <img src="assets/icon-arrow-left.svg" width="20" height="20" alt="" /> Back to Sign In
+        </button>
+        <div class="spacer" style="height:28px"></div>
+        <h1 class="h-display">Set New Password</h1>
+        <p class="body-text">Create a new password you haven't used before.</p>
+        <div class="spacer" style="height:12px"></div>
+        <input class="input" type="password" name="password" placeholder="New Password" autocomplete="new-password" />
+        <input class="input" type="password" name="password2" placeholder="Confirm New Password" autocomplete="new-password" />
+        <ul class="requirements">
+          <li data-req="length"><img width="18" height="18" alt="" /> At least 8 characters</li>
+          <li data-req="number"><img width="18" height="18" alt="" /> Contains a number</li>
+          <li data-req="upper"><img width="18" height="18" alt="" /> Contains an uppercase letter</li>
+        </ul>
+        <div class="spacer" style="height:16px"></div>
+        <button type="submit" class="btn btn--primary">Update Password</button>
+      </form>
+    </section>
+
+    <!-- ============ Profile Setup (Figma 65:195) ============ -->
+    <section class="screen screen--auth" data-screen="profile-setup">
+      <div class="auth-blobs" aria-hidden="true"><span></span><span></span><span></span></div><div class="auth-bg" aria-hidden="true"></div>
+      <form class="flow-col" style="top:80px" data-form="profile" novalidate>
+        <p class="eyebrow">STEP 1 OF 2</p>
+        <h1 class="h-display">Set Up Your Profile</h1>
+        <p class="body-text">This helps Unslouch personalise your posture alerts and exercise plan.</p>
+        <div class="spacer" style="height:4px"></div>
+        <input class="input" type="text" name="fullName" placeholder="Full Name" autocomplete="name" />
+        <div class="spacer" style="height:4px"></div>
+
+        <fieldset class="option-group">
+          <legend>Scoliosis type</legend>
+          <div class="chips" data-chips="scoliosis">
+            <button type="button" class="chip is-selected">Thoracic</button>
+            <button type="button" class="chip">Lumbar</button>
+            <button type="button" class="chip">Thoracolumbar</button>
+            <button type="button" class="chip">Not diagnosed</button>
+          </div>
+        </fieldset>
+        <fieldset class="option-group">
+          <legend>Daily exercise goal</legend>
+          <div class="chips" data-chips="goal">
+            <button type="button" class="chip">10 min</button>
+            <button type="button" class="chip is-selected">15 min</button>
+            <button type="button" class="chip">20 min</button>
+            <button type="button" class="chip">30 min</button>
+          </div>
+        </fieldset>
+        <fieldset class="option-group">
+          <legend>Alert me after slouching for</legend>
+          <div class="chips" data-chips="alertDelay">
+            <button type="button" class="chip">15 sec</button>
+            <button type="button" class="chip is-selected">30 sec</button>
+            <button type="button" class="chip">60 sec</button>
+          </div>
+        </fieldset>
+
+        <div class="spacer" style="height:8px"></div>
+        <button type="submit" class="btn btn--primary">Continue</button>
+        <p class="hint center">You can change these anytime in Profile.</p>
+      </form>
+    </section>
+
+    <!-- ============ All Set (Figma 65:268) ============ -->
+    <section class="screen screen--auth" data-screen="all-set">
+      <div class="auth-blobs" aria-hidden="true"><span></span><span></span><span></span></div><div class="auth-bg" aria-hidden="true"></div>
+      <div class="flow-col flow-col--center" style="top:220px">
+        <div class="badge"><img src="assets/icon-check.svg" width="44" height="44" alt="" /></div>
+        <div class="spacer" style="height:12px"></div>
+        <p class="eyebrow">STEP 2 OF 2</p>
+        <h1 class="h-display center">You're All Set!</h1>
+        <p class="body-text center">Your account is ready. Next, pair your Unslouch Band and calibrate it to your natural posture so alerts stay accurate.</p>
+        <div class="spacer" style="height:20px"></div>
+        <button class="btn btn--primary" data-go="pairing">Pair My Device</button>
+        <button class="inline-link inline-link--block" data-go="home">I'll do this later</button>
+      </div>
+    </section>
+
+    <!-- ============ Home – new user (Figma 6:150) ============ -->
+    <section class="screen screen--home" data-screen="home" data-variant="new" data-nav="home">
+      <div class="content content--center" style="top:84px; gap:14px">
+        <h1 class="t-h30 center w-full">Connect Your Device</h1>
+        <p class="t-sub center w-full">Pair your Unslouch Band to start tracking your posture in real time.</p>
+        <div class="orb" aria-hidden="true">
+          <span class="orb__wave"></span>
+          <span class="orb__wave"></span>
+          <span class="orb__wave"></span>
+          <span class="orb__sweep"></span>
+          <span class="orb__track"></span>
+          <div class="orb__core">
+            <span class="orb__icon"><img src="assets/icon-bluetooth-32.svg" width="32" height="32" alt="" /></span>
+          </div>
+        </div>
+        <p class="orb-status" role="status"><span class="orb-status__dot"></span>Ready to pair · keep your band nearby</p>
+        <button class="app-btn app-btn--primary" data-go="pairing">Pair Device</button>
+        <button class="app-btn app-btn--secondary" data-go="browser-unsupported">Bluetooth Help</button>
+      </div>
+    </section>
+
+    <!-- ============ Home – paired (Figma 12:120) ============ -->
+    <section class="screen screen--home" data-screen="home" data-variant="paired" data-nav="home">
+      <h1 class="home-title" style="top:136px; left:45px">Your Posture</h1>
+      <button class="icon-badge icon-badge--peach bell-btn" style="top:132px" data-go="notifications" aria-label="Notifications"><img src="assets/icon-bell-18.svg" width="18" height="18" alt="" /><span class="bell-dot" data-unread-dot></span></button>
+      <p class="home-sub">Connected to Unslouch Band</p>
+
+      <div class="device-card">
+        <div class="device-card__header">
+          <div class="device-card__id">
+            <div class="device-card__icon"><img src="assets/icon-bluetooth.svg" width="24" height="24" alt="" /></div>
+            <div>
+              <p class="device-card__name">Unslouch Band</p>
+              <p class="device-card__sync" data-sync>Last sync: 2m ago</p>
+            </div>
+          </div>
+          <button class="status-pill" data-disconnect title="Disconnect (prototype)">
+            <img src="assets/dot.svg" width="8" height="8" alt="" /> Connected
+          </button>
+        </div>
+        <div class="score">
+          <p class="score__label">Today's Score</p>
+          <p class="score__value">92%</p>
+          <p class="score__delta">+4% from yesterday</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><p class="stat__label">Slouches</p><p class="stat__value">12</p></div>
+          <div class="stat"><p class="stat__label">Alerts</p><p class="stat__value">3</p></div>
+        </div>
+      </div>
+
+      <div class="progress">
+        <div class="progress__head"><p class="progress__title">Daily Goal</p><p class="progress__pct">75% Complete</p></div>
+        <div class="progress__track"><div class="progress__fill" style="width:75.6%"></div></div>
+      </div>
+
+      <div class="home-actions">
+        <button class="btn btn--peach btn--bold" data-go="live-session">Start Session</button>
+        <button class="btn btn--ghost btn--bold" data-go="dashboard">View Dashboard</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         DEVICE & CALIBRATION
+         ===================================================================== -->
+
+    <!-- Pairing – Searching (Figma 70:70) -->
+    <section class="screen dark" data-screen="pairing" data-title="Pairing – Searching">
+      <div class="content" style="top:60px; gap:16px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-go="home" aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Pair Your Band</p>
+        </div>
+        <div class="center-row">
+          <div class="radar">
+            <img src="assets/radar-1.svg" width="240" height="240" alt="" style="left:0; top:0" />
+            <img src="assets/radar-2.svg" width="180" height="180" alt="" style="left:30px; top:30px" />
+            <img src="assets/radar-3.svg" width="120" height="120" alt="" style="left:60px; top:60px" />
+            <div class="icon-badge icon-badge--peach radar__core"><img src="assets/icon-bluetooth-32.svg" width="32" height="32" alt="" /></div>
+          </div>
+        </div>
+        <p class="t-title center w-full" data-pair-heading>Searching for nearby bands…</p>
+        <p class="t-sub center w-full">Keep your Unslouch Band close by and make sure it is switched on.</p>
+        <div class="glass-card" data-found hidden>
+          <p class="t-caps">FOUND 1 DEVICE</p>
+          <div class="row">
+            <div class="icon-badge icon-badge--peach"><img src="assets/icon-bluetooth-20.svg" width="20" height="20" alt="" /></div>
+            <div class="row__text"><p class="row__title">Unslouch Band</p><p class="row__sub">UB-4F2A · Strong signal</p></div>
+            <button class="pill pill--peach" data-connect>Connect</button>
+          </div>
+        </div>
+        <p class="t-hint center w-full">Web Bluetooth works in Chrome and Edge.</p>
+        <button class="text-link w-full" data-go="pairing-failed">Band not showing up?</button>
+      </div>
+    </section>
+
+    <!-- Pairing – Failed (Figma 70:100) -->
+    <section class="screen dark" data-screen="pairing-failed" data-title="Pairing – Failed">
+      <div class="content content--center" style="top:110px; gap:16px">
+        <div class="icon-badge icon-badge--xl icon-badge--danger-soft"><img src="assets/icon-warning-44.svg" width="44" height="44" alt="" /></div>
+        <h1 class="t-h28 center w-full">Couldn't Connect</h1>
+        <p class="t-sub center w-full">We found your band but the connection dropped. Try these quick fixes:</p>
+        <div class="glass-card">
+          <div class="row"><div class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/fix-battery.svg" width="18" height="18" alt="" /></div><div class="row__text"><p class="row__title">Charge your band</p><p class="row__sub">Plug it into USB-C for a few minutes</p></div></div>
+          <div class="row"><div class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/fix-bluetooth.svg" width="18" height="18" alt="" /></div><div class="row__text"><p class="row__title">Turn Bluetooth on</p><p class="row__sub">On this device, then restart the band</p></div></div>
+          <div class="row"><div class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/fix-browser.svg" width="18" height="18" alt="" /></div><div class="row__text"><p class="row__title">Use Chrome or Edge</p><p class="row__sub">Safari does not support Web Bluetooth</p></div></div>
+          <div class="row"><div class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/fix-refresh.svg" width="18" height="18" alt="" /></div><div class="row__text"><p class="row__title">Move closer</p><p class="row__sub">Keep the band within 1 metre</p></div></div>
+        </div>
+        <div class="spacer" style="height:4px"></div>
+        <button class="app-btn app-btn--primary" data-go="pairing">Try Again</button>
+        <button class="app-btn app-btn--secondary" data-toast="Help centre — coming soon">Get Help</button>
+      </div>
+    </section>
+
+    <!-- Calibration – Intro (Figma 70:150) -->
+    <section class="screen dark" data-screen="calib-intro" data-title="Calibration – Intro">
+      <div class="content" style="top:60px; gap:16px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-go="home" aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Calibration</p>
+        </div>
+        <div class="center-row">
+          <div class="icon-badge icon-badge--peach icon-badge--120"><img src="assets/icon-person-56.svg" width="56" height="56" alt="" /></div>
+        </div>
+        <h1 class="t-h26 w-full">Let's Find Your Baseline</h1>
+        <p class="t-sub w-full">Everyone's spine is different. Unslouch learns your natural upright posture, so it only alerts you when you really slouch.</p>
+        <div class="glass-card">
+          <div class="row row--top"><div class="step-num">1</div><div class="row__text"><p class="row__title">Wear the band</p><p class="row__sub">Clip it onto your upper back, between the shoulder blades</p></div></div>
+          <div class="row row--top"><div class="step-num">2</div><div class="row__text"><p class="row__title">Sit upright</p><p class="row__sub">Feet flat, shoulders relaxed, look straight ahead</p></div></div>
+          <div class="row row--top"><div class="step-num">3</div><div class="row__text"><p class="row__title">Hold still</p><p class="row__sub">Stay in position for 5 seconds while we measure</p></div></div>
+        </div>
+        <button class="app-btn app-btn--primary" data-go="calib-measuring">Start Calibration</button>
+        <p class="t-hint center w-full">Takes about 10 seconds · You can recalibrate anytime</p>
+      </div>
+    </section>
+
+    <!-- Calibration – Measuring (Figma 70:189) -->
+    <section class="screen dark" data-screen="calib-measuring" data-title="Calibration – Measuring">
+      <div class="content content--center" style="top:90px; gap:16px">
+        <h1 class="t-h28 center w-full">Hold Still…</h1>
+        <p class="t-sub center w-full">Sit upright and relax your shoulders</p>
+        <div class="center-row">
+          <div class="progress-ring" style="--size:220px">
+            <img src="assets/calib-ring-track.svg" width="220" height="220" alt="" />
+            <svg class="progress-ring__value" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="103.4" pathLength="100" data-ring /></svg>
+            <div class="progress-ring__label">
+              <p class="t-num64" data-countdown>3</p>
+              <p class="t-sub">seconds left</p>
+            </div>
+          </div>
+        </div>
+        <div class="glass-card" style="gap:12px">
+          <p class="t-caps">LIVE READINGS</p>
+          <div class="stats-row">
+            <div class="stat-box"><p class="stat-box__label">Pitch</p><p class="stat-box__value" data-reading="pitch">2.1°</p></div>
+            <div class="stat-box"><p class="stat-box__label">Roll</p><p class="stat-box__value" data-reading="roll">-4.3°</p></div>
+            <div class="stat-box"><p class="stat-box__label">Yaw</p><p class="stat-box__value" data-reading="yaw">0.8°</p></div>
+          </div>
+          <div class="split-row"><p class="row__sub">Stability</p><p class="t-good">Very steady</p></div>
+          <div class="bar bar--8"><div class="bar__fill bar__fill--green" style="width:92%"></div></div>
+        </div>
+        <button class="app-btn app-btn--secondary" data-go="calib-intro">Cancel</button>
+      </div>
+    </section>
+
+    <!-- Calibration – Complete (Figma 70:219) -->
+    <section class="screen dark" data-screen="calib-complete" data-title="Calibration – Complete">
+      <div class="content content--center" style="top:110px; gap:16px">
+        <div class="icon-badge icon-badge--xl icon-badge--green"><img src="assets/icon-check.svg" width="44" height="44" alt="" /></div>
+        <h1 class="t-h28 center w-full">Baseline Saved!</h1>
+        <p class="t-sub center w-full">From now on, Unslouch measures your posture relative to this baseline, not a fixed angle.</p>
+        <div class="glass-card" style="gap:12px">
+          <p class="t-caps">YOUR BASELINE</p>
+          <div class="stats-row">
+            <div class="stat-box"><p class="stat-box__label">Pitch</p><p class="stat-box__value" data-baseline="pitch">2.0°</p></div>
+            <div class="stat-box"><p class="stat-box__label">Roll</p><p class="stat-box__value" data-baseline="roll">-4.1°</p></div>
+            <div class="stat-box"><p class="stat-box__label">Yaw</p><p class="stat-box__value" data-baseline="yaw">0.6°</p></div>
+          </div>
+          <p class="row__sub" data-baseline="date">Calibrated 9 Nov 2026 · 14:32</p>
+        </div>
+        <div class="spacer" style="height:8px"></div>
+        <button class="app-btn app-btn--primary" data-go="live-session">Start First Session</button>
+        <button class="app-btn app-btn--secondary" data-go="calib-intro">Recalibrate</button>
+      </div>
+    </section>
+
+    <!-- Device Alerts – States (Figma 70:244) -->
+    <section class="screen dark" data-screen="device-alerts" data-title="Device Alerts – States" data-nav="home">
+      <div class="content" style="top:80px; gap:14px">
+        <h1 class="t-h30 w-full">Your Posture</h1>
+        <p class="t-sub w-full">Unslouch Band needs attention</p>
+        <div class="glass-card glass-card--danger" style="gap:12px">
+          <div class="row">
+            <div class="icon-badge icon-badge--danger"><img src="assets/alert-bluetooth.svg" width="20" height="20" alt="" /></div>
+            <div class="row__text"><p class="row__title">Band disconnected</p><p class="row__sub">Last seen 3 min ago. Your session is paused and data recorded so far is saved.</p></div>
+          </div>
+          <button class="app-btn app-btn--secondary" data-go="pairing">Reconnect</button>
+        </div>
+        <div class="glass-card glass-card--warn">
+          <div class="row">
+            <div class="icon-badge icon-badge--warn"><img src="assets/alert-battery.svg" width="20" height="20" alt="" /></div>
+            <div class="row__text"><p class="row__title">Battery low · 12%</p><p class="row__sub">About 1 hour of tracking left. Charge your band soon.</p></div>
+          </div>
+        </div>
+        <div class="glass-card glass-card--warn" style="gap:12px" data-sync-card>
+          <div class="row">
+            <div class="icon-badge icon-badge--warn"><img src="assets/alert-cloud-off.svg" width="20" height="20" alt="" /></div>
+            <div class="row__text"><p class="row__title">Couldn't sync</p><p class="row__sub">3 sessions are waiting to upload. We will retry when you are back online.</p></div>
+          </div>
+          <button class="app-btn app-btn--secondary" data-retry-sync>Retry Now</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Browser Not Supported (Figma 70:298) -->
+    <section class="screen dark" data-screen="browser-unsupported" data-title="Browser Not Supported">
+      <div class="content content--center" style="top:110px; gap:16px">
+        <div class="icon-badge icon-badge--xl icon-badge--peach"><img src="assets/icon-browser-44.svg" width="44" height="44" alt="" /></div>
+        <h1 class="t-h26 center w-full">Browser Not Supported</h1>
+        <p class="t-sub center w-full">Unslouch connects to your band with Web Bluetooth, which this browser doesn't support yet.</p>
+        <div class="glass-card" style="gap:12px">
+          <p class="t-caps">WORKS ON</p>
+          <div class="row"><div class="icon-badge icon-badge--32 icon-badge--green"><img src="assets/icon-check-16.svg" width="16" height="16" alt="" /></div><div class="row__text"><p class="row__title">Chrome</p><p class="row__sub">Android, Windows, macOS, ChromeOS</p></div></div>
+          <div class="row"><div class="icon-badge icon-badge--32 icon-badge--green"><img src="assets/icon-check-16.svg" width="16" height="16" alt="" /></div><div class="row__text"><p class="row__title">Microsoft Edge</p><p class="row__sub">Windows, macOS</p></div></div>
+          <div class="row"><div class="icon-badge icon-badge--32 icon-badge--danger"><img src="assets/icon-x-16.svg" width="16" height="16" alt="" /></div><div class="row__text"><p class="row__title">Safari &amp; iPhone browsers</p><p class="row__sub">Not supported yet. You can still view your history.</p></div></div>
+        </div>
+        <div class="spacer" style="height:8px"></div>
+        <button class="app-btn app-btn--primary" data-copy-link>Copy Link for Chrome</button>
+        <button class="app-btn app-btn--secondary" data-go="home">Continue Without Band</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SESSION & ALERTS
+         ===================================================================== -->
+
+    <!-- Live Session (Figma 70:338) + Slouch Alert (70:400) + Report False Alarm (72:369) overlays -->
+    <section class="screen dark" data-screen="live-session" data-aliases="slouch-alert false-alarm" data-title="Live Session" data-nav="home">
+      <div class="content" style="top:70px; gap:16px">
+        <div class="split-row">
+          <h1 class="t-h28">Live Session</h1>
+          <span class="pill pill--rec" data-rec><img src="assets/dot.svg" width="8" height="8" alt="" /> <span>REC</span></span>
+        </div>
+        <p class="t-sub w-full" data-session-clock>00:24:18 · Started 13:05</p>
+        <div class="center-row">
+          <button class="progress-ring" style="--size:220px" data-posture-ring title="Tap to simulate a slouch">
+            <img src="assets/calib-ring-track.svg" width="220" height="220" alt="" />
+            <svg class="progress-ring__value" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="103.4" pathLength="100" data-live-arc /></svg>
+            <span class="progress-ring__label">
+              <span class="t-num52" data-live-angle>4°</span>
+              <span class="row__sub">from your baseline</span>
+              <span class="pill pill--green" data-live-status>Good posture</span>
+            </span>
+          </button>
+        </div>
+        <div class="glass-card" style="gap:10px">
+          <p class="t-caps">DETECTED ACTIVITY</p>
+          <div class="chips" data-chips="activity">
+            <button class="app-chip is-selected">Sitting</button>
+            <button class="app-chip">Standing</button>
+            <button class="app-chip">Walking</button>
+            <button class="app-chip">Bending</button>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><p class="stat-box__label">Good posture</p><p class="stat-box__value" data-live-good>21m</p></div>
+          <div class="stat-box"><p class="stat-box__label">Slouching</p><p class="stat-box__value" data-live-slouch>3m</p></div>
+          <div class="stat-box"><p class="stat-box__label">Alerts</p><p class="stat-box__value" data-live-alerts>2</p></div>
+        </div>
+        <div class="btn-row">
+          <button class="app-btn app-btn--secondary" data-pause>Pause</button>
+          <button class="app-btn app-btn--primary" data-go="session-summary">End Session</button>
+        </div>
+      </div>
+
+      <!-- Slouch alert dialog -->
+      <div class="overlay" data-overlay="slouch-alert" hidden>
+        <div class="scrim" data-close-overlay></div>
+        <div class="alert-dialog" role="alertdialog" aria-labelledby="slouch-title">
+          <div class="icon-badge icon-badge--warn icon-badge--64"><img src="assets/icon-alert-30.svg" width="30" height="30" alt="" /></div>
+          <h2 class="t-h26 center w-full" id="slouch-title">Sit Up Straight</h2>
+          <p class="t-sub center w-full" data-alert-text>You've been slouching forward 14° for 30 seconds while sitting.</p>
+          <span class="pill pill--glass-strong">Band vibrated</span>
+          <button class="app-btn app-btn--primary" data-corrected>I've Corrected</button>
+          <button class="app-btn app-btn--secondary" data-close-overlay>Dismiss</button>
+          <button class="text-link" data-go="false-alarm">This wasn't slouching</button>
+        </div>
+      </div>
+
+      <!-- Report false alarm bottom sheet -->
+      <div class="overlay" data-overlay="false-alarm" hidden>
+        <div class="scrim" data-close-overlay></div>
+        <div class="bottom-sheet" role="dialog" aria-labelledby="fa-title">
+          <div class="bottom-sheet__handle"></div>
+          <h2 class="t-h26 w-full" id="fa-title">Not Slouching?</h2>
+          <p class="t-sub w-full">Tell us what you were doing. Unslouch uses this to learn your movements and avoid this alert next time.</p>
+          <div class="pill-row">
+            <span class="pill pill--glass-strong" data-fa-time>Alert at 13:41</span>
+            <span class="pill pill--warn">Forward 12°</span>
+            <span class="pill pill--glass-strong">Sitting</span>
+          </div>
+          <p class="t-body-bold w-full">What were you doing?</p>
+          <div class="chips" data-chips="falseAlarm">
+            <button class="app-chip is-selected">Reaching for something</button>
+            <button class="app-chip">Bending down</button>
+            <button class="app-chip">Lying down</button>
+            <button class="app-chip">Exercising</button>
+            <button class="app-chip">Stretching</button>
+            <button class="app-chip">Something else</button>
+          </div>
+          <button class="app-btn app-btn--primary" data-send-feedback>Send Feedback</button>
+          <button class="app-btn app-btn--secondary" data-close-overlay>Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Session Summary (Figma 70:477) -->
+    <section class="screen dark" data-screen="session-summary" data-title="Session Summary">
+      <div class="content content--scroll" style="top:60px; gap:14px">
+        <h1 class="t-h28 w-full">Session Complete</h1>
+        <p class="t-sub w-full" data-summary-when>Today · 13:05 – 13:47 · 42 min</p>
+        <div class="glass-card" style="gap:10px; align-items:center">
+          <div class="progress-ring" style="--size:130px; --ring-w:7.8; --ring-pct:88" data-summary-ring>
+            <img src="assets/ring-track-130.svg" width="130" height="130" alt="" />
+            <svg class="progress-ring__value" viewBox="0 0 130 130" aria-hidden="true"><circle cx="65" cy="65" r="61.1" pathLength="100" /></svg>
+            <span class="progress-ring__label"><span class="t-num34" data-summary-score>88%</span><span class="t-11">Posture score</span></span>
+          </div>
+          <span class="pill pill--green" data-summary-delta>+6% vs your average</span>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><p class="stat-box__label">Good posture</p><p class="stat-box__value" data-summary-good>37m</p></div>
+          <div class="stat-box"><p class="stat-box__label">Slouching</p><p class="stat-box__value" data-summary-slouch>5m</p></div>
+          <div class="stat-box"><p class="stat-box__label">Alerts</p><p class="stat-box__value" data-summary-alerts>4</p></div>
+        </div>
+        <div class="glass-card" style="gap:10px">
+          <p class="t-body-bold w-full">Activity breakdown</p>
+          <div class="meter-row"><span class="meter-row__label">Sitting</span><div class="bar bar--8 meter-row__bar"><div class="bar__fill" style="width:70%"></div></div><span class="meter-row__value">70%</span></div>
+          <div class="meter-row"><span class="meter-row__label">Standing</span><div class="bar bar--8 meter-row__bar"><div class="bar__fill" style="width:15%"></div></div><span class="meter-row__value">15%</span></div>
+          <div class="meter-row"><span class="meter-row__label">Walking</span><div class="bar bar--8 meter-row__bar"><div class="bar__fill" style="width:10%"></div></div><span class="meter-row__value">10%</span></div>
+          <div class="meter-row"><span class="meter-row__label">Bending</span><div class="bar bar--8 meter-row__bar"><div class="bar__fill" style="width:5%"></div></div><span class="meter-row__value">5%</span></div>
+        </div>
+        <div class="glass-card" style="gap:8px">
+          <p class="t-caps">RECOMMENDED NEXT</p>
+          <button class="row row--link" data-exercise="Thoracic Extension Stretch">
+            <span class="icon-badge icon-badge--peach"><img src="assets/icon-dumbbell-20.svg" width="20" height="20" alt="" /></span>
+            <span class="row__text"><span class="row__title">Thoracic Extension Stretch</span><span class="row__sub">3 min · counters the forward rounding in this session</span></span>
+            <span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-play-18.svg" width="18" height="18" alt="" /></span>
+          </button>
+        </div>
+        <button class="app-btn app-btn--primary" data-go="dashboard">Done</button>
+      </div>
+    </section>
+
+    <!-- Notifications (Figma 70:541) -->
+    <section class="screen dark" data-screen="notifications" data-title="Notifications" data-nav="home">
+      <div class="content content--scroll" style="top:60px; gap:12px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-back aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Notifications</p>
+          <button class="text-link text-link--12" data-mark-read>Mark all read</button>
+        </div>
+        <p class="t-caps">TODAY</p>
+        <div class="glass-card list-card">
+          <button class="row row--link notif is-unread" data-go="exercises"><span class="icon-badge icon-badge--peach"><img src="assets/icon-dumbbell-20.svg" width="20" height="20" alt="" /></span><span class="row__text"><span class="row__title">Evening stretches are ready</span><span class="row__sub">3 exercises · 9 min</span></span><span class="t-11">19:00</span></button>
+          <div class="divider"></div>
+          <button class="row row--link notif is-unread" data-go="movement-break"><span class="icon-badge icon-badge--peach"><img src="assets/notif-clock.svg" width="20" height="20" alt="" /></span><span class="row__text"><span class="row__title">Movement break</span><span class="row__sub">You have been sitting for 50 minutes.</span></span><span class="t-11">14:10</span></button>
+          <div class="divider"></div>
+          <button class="row row--link notif" data-go="dashboard"><span class="icon-badge icon-badge--peach"><img src="assets/notif-warning.svg" width="20" height="20" alt="" /></span><span class="row__text"><span class="row__title">Slouch pattern found</span><span class="row__sub">You slouch most 2–3 PM. We added a stretch.</span></span><span class="t-11">13:47</span></button>
+          <div class="divider"></div>
+          <button class="row row--link notif" data-go="device-alerts"><span class="icon-badge icon-badge--peach"><img src="assets/notif-battery.svg" width="20" height="20" alt="" /></span><span class="row__text"><span class="row__title">Band battery low</span><span class="row__sub">12% left, charge soon.</span></span><span class="t-11">11:02</span></button>
+        </div>
+        <p class="t-caps">YESTERDAY</p>
+        <div class="glass-card list-card">
+          <button class="row row--link notif" data-go="dashboard"><span class="icon-badge icon-badge--peach"><img src="assets/notif-report.svg" width="20" height="20" alt="" /></span><span class="row__text"><span class="row__title">Weekly report ready</span><span class="row__sub">Your average score rose 5% this week.</span></span><span class="t-11">09:00</span></button>
+          <div class="divider"></div>
+          <button class="row row--link notif" data-go="exercises"><span class="icon-badge icon-badge--peach"><img src="assets/notif-flame.svg" width="20" height="20" alt="" /></span><span class="row__text"><span class="row__title">5-day streak!</span><span class="row__sub">Keep it going with today's exercises.</span></span><span class="t-11">20:15</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Movement Break (Figma 70:634) -->
+    <section class="screen dark" data-screen="movement-break" data-title="Movement Break">
+      <div class="content content--center" style="top:130px; gap:16px">
+        <div class="icon-badge icon-badge--xl icon-badge--peach"><img src="assets/icon-clock-44.svg" width="44" height="44" alt="" /></div>
+        <h1 class="t-h28 center w-full">Time to Move</h1>
+        <p class="t-sub center w-full">You have been sitting for 50 minutes. A short break helps your spine reset.</p>
+        <div class="glass-card" style="gap:10px">
+          <p class="t-caps">SUGGESTED STRETCH</p>
+          <button class="row row--link" data-exercise="Doorway Chest Stretch">
+            <span class="icon-badge icon-badge--peach"><img src="assets/icon-person-20.svg" width="20" height="20" alt="" /></span>
+            <span class="row__text"><span class="row__title">Doorway Chest Stretch</span><span class="row__sub">1 min · opens the chest and shoulders</span></span>
+          </button>
+        </div>
+        <div class="spacer" style="height:8px"></div>
+        <button class="app-btn app-btn--primary" data-start-exercise="Doorway Chest Stretch">Start Stretch</button>
+        <button class="app-btn app-btn--secondary" data-snooze>Snooze 10 min</button>
+        <button class="text-link text-link--12 text-link--regular" data-go="reminders">Change your break interval in Settings → Reminders</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         EXERCISES
+         ===================================================================== -->
+
+    <!-- Exercises (Figma 70:661) -->
+    <section class="screen dark" data-screen="exercises" data-title="Exercises" data-nav="exercises">
+      <div class="content content--scroll" style="top:70px; gap:14px">
+        <h1 class="t-h30 w-full">Exercises</h1>
+        <p class="t-sub w-full">Your plan for today, based on your posture data</p>
+        <div class="glass-card" style="gap:12px">
+          <div class="row">
+            <div class="icon-badge icon-badge--warn icon-badge--44"><img src="assets/icon-flame-22.svg" width="22" height="22" alt="" /></div>
+            <div class="row__text"><p class="t-title">5-day streak</p><p class="row__sub">Best: 12 days</p></div>
+            <p class="t-14-bold-peach" data-today-count>2 / 3 today</p>
+          </div>
+          <div class="bar bar--8"><div class="bar__fill" data-today-bar style="width:66%"></div></div>
+        </div>
+        <div class="split-row">
+          <p class="t-body-bold">Recommended for you</p>
+          <button class="text-link text-link--12" data-go="exercise-library">See all</button>
+        </div>
+        <button class="glass-card glass-card--16 card-link" data-exercise="Thoracic Extension Stretch">
+          <span class="row">
+            <span class="icon-badge icon-badge--peach"><img src="assets/icon-dumbbell-20.svg" width="20" height="20" alt="" /></span>
+            <span class="row__text"><span class="row__title">Thoracic Extension Stretch</span><span class="row__sub">3 min · Upper back</span></span>
+            <span class="icon-badge icon-badge--32 icon-badge--green"><img src="assets/icon-check-16.svg" width="16" height="16" alt="" /></span>
+          </span>
+          <span class="t-reason">Because you round forward while sitting</span>
+        </button>
+        <button class="glass-card glass-card--16 card-link" data-exercise="Side Plank (Convex Side)">
+          <span class="row">
+            <span class="icon-badge icon-badge--peach"><img src="assets/icon-dumbbell-20.svg" width="20" height="20" alt="" /></span>
+            <span class="row__text"><span class="row__title">Side Plank (Convex Side)</span><span class="row__sub">2 min · Core</span></span>
+            <span class="icon-badge icon-badge--32 icon-badge--green"><img src="assets/icon-check-16.svg" width="16" height="16" alt="" /></span>
+          </span>
+          <span class="t-reason">Because you lean right during long sessions</span>
+        </button>
+        <button class="glass-card glass-card--16 card-link" data-go="yoga-session">
+          <span class="row">
+            <span class="icon-badge icon-badge--peach"><img src="assets/icon-dumbbell-20.svg" width="20" height="20" alt="" /></span>
+            <span class="row__text"><span class="row__title">Gentle Scoliosis Yoga Flow</span><span class="row__sub">12 min · Yoga</span></span>
+            <span class="icon-badge icon-badge--32" data-yoga-status><img src="assets/icon-play-16.svg" width="16" height="16" alt="" /></span>
+          </span>
+          <span class="t-reason">Because your right-side lean increased this week</span>
+        </button>
+        <div class="split-row" style="margin-top:6px">
+          <p class="t-body-bold">Basic stretches</p>
+          <button class="text-link text-link--12" data-lib-preset="Basics">See all</button>
+        </div>
+        <p class="t-sub w-full" style="margin-top:-8px">Simple moves anyone can do. No band or equipment needed.</p>
+        <button class="glass-card glass-card--16 glass-card--dark card-link" data-exercise="5-Minute Posture Reset">
+          <span class="row">
+            <span class="icon-badge icon-badge--peach icon-badge--44"><img src="assets/icon-play-18.svg" width="18" height="18" alt="" /></span>
+            <span class="row__text"><span class="row__title">5-Minute Posture Reset</span><span class="row__sub">8 moves · 5 min · Easy</span></span>
+            <span class="pill pill--peach">Start</span>
+          </span>
+          <span class="t-reason">Neck, shoulders and back in one quick routine. Great between classes or meetings.</span>
+        </button>
+        <div class="glass-card glass-card--16 list-card" style="gap:12px" data-basics-list></div>
+      </div>
+    </section>
+
+    <!-- Exercise Detail (Figma 70:744) -->
+    <section class="screen dark" data-screen="exercise-detail" data-title="Exercise Detail">
+      <div class="content content--scroll" style="top:60px; gap:16px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-back aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Exercise</p>
+        </div>
+        <button class="media-card" style="height:170px; gap:8px" data-demo>
+          <span class="icon-badge icon-badge--peach icon-badge--56"><img src="assets/icon-play-28.svg" width="28" height="28" alt="" /></span>
+          <span class="row__sub" data-demo-label>Watch demo · 0:40</span>
+        </button>
+        <h1 class="t-h24 w-full" data-ex-title>Thoracic Extension Stretch</h1>
+        <div class="pill-row">
+          <span class="pill pill--glass-strong" data-ex-mins>3 min</span>
+          <span class="pill pill--glass-strong" data-ex-level>Easy</span>
+          <span class="pill pill--glass-strong" data-ex-area>Upper back</span>
+        </div>
+        <div class="glass-card glass-card--16">
+          <div class="row">
+            <div class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-target-18.svg" width="18" height="18" alt="" /></div>
+            <div class="row__text"><p class="row__title" data-ex-reason-title>Why this was recommended</p><p class="row__sub" data-ex-reason>You spent 42 min slouching forward (avg 14°) while sitting this week. This stretch counters upper-back rounding.</p></div>
+          </div>
+        </div>
+        <p class="t-body-bold w-full">Steps</p>
+        <div class="ex-steps" data-ex-steps></div>
+        <button class="app-btn app-btn--primary" data-go="exercise-player">Start Exercise</button>
+      </div>
+    </section>
+
+    <!-- Exercise Player – Good Form (Figma 70:790) / Form Correction (72:541) -->
+    <section class="screen dark" data-screen="exercise-player" data-aliases="form-correction" data-title="Exercise Player">
+      <div class="content" style="top:60px; gap:16px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-back aria-label="Close"><img src="assets/icon-close-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title center" style="font-size:16px" data-step-label>Step 2 of 4</p>
+          <span style="width:40px; flex-shrink:0"></span>
+        </div>
+        <div class="step-progress" data-step-bars><span></span><span></span><span></span><span></span></div>
+        <div class="media-card" style="height:180px">
+          <div class="icon-badge icon-badge--xl" style="background:var(--peach)"><img src="assets/icon-person-56-white.svg" width="56" height="56" alt="" class="breathe" /></div>
+        </div>
+        <p class="t-20-bold w-full" data-step-title>Arch over the chair back</p>
+        <p class="t-sub w-full" data-step-desc>Breathe out as you lean back. Keep your lower back against the chair and your chin tucked.</p>
+        <div class="form-check" data-form-check>
+          <div class="row">
+            <div class="icon-badge icon-badge--36 form-check__icon"><img src="assets/icon-activity-18.svg" width="18" height="18" alt="" /></div>
+            <div class="row__text"><p class="row__title" data-fc-title>Form check · Looking good</p><p class="row__sub" data-fc-text>Upper-back arch 18° of your 20° target. Keep your hips on the seat.</p></div>
+          </div>
+          <div class="row" style="gap:10px">
+            <div class="bar bar--6" style="width:240px; flex-shrink:0"><div class="bar__fill form-check__fill" data-fc-bar style="width:90%"></div></div>
+            <p class="meter-row__value" data-fc-value>18° / 20°</p>
+          </div>
+          <p class="t-11">Live from your Unslouch Band</p>
+        </div>
+        <div class="center-row">
+          <div class="progress-ring" style="--size:150px; --ring-w:9">
+            <img src="assets/ring-track-150.svg" width="150" height="150" alt="" />
+            <svg class="progress-ring__value" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="70.5" pathLength="100" data-player-arc /></svg>
+            <span class="progress-ring__label"><span class="t-num36" data-player-time>0:45</span><span class="row__sub" data-player-rep>Rep 3 of 8</span></span>
+          </div>
+        </div>
+        <div class="player-controls">
+          <button class="icon-badge icon-badge--glass icon-badge--56" data-step-prev aria-label="Previous step"><img src="assets/player-prev.svg" width="28" height="28" alt="" /></button>
+          <button class="icon-badge icon-badge--peach icon-badge--72" data-player-toggle aria-label="Pause"><img src="assets/player-pause.svg" width="30" height="30" alt="" data-toggle-icon /></button>
+          <button class="icon-badge icon-badge--glass icon-badge--56" data-step-next aria-label="Next step"><img src="assets/player-next.svg" width="28" height="28" alt="" /></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exercise Complete (Figma 70:833) -->
+    <section class="screen dark" data-screen="exercise-complete" data-title="Exercise Complete">
+      <div class="content content--center" style="top:100px; gap:16px">
+        <div class="icon-badge icon-badge--xl icon-badge--green pop"><img src="assets/icon-check.svg" width="44" height="44" alt="" /></div>
+        <h1 class="t-h30 center w-full">Great Work!</h1>
+        <p class="t-sub center w-full" data-complete-name>Thoracic Extension Stretch completed</p>
+        <div class="glass-card">
+          <div class="row">
+            <div class="icon-badge icon-badge--warn icon-badge--44"><img src="assets/icon-flame-22.svg" width="22" height="22" alt="" /></div>
+            <div class="row__text"><p class="t-title">6-day streak!</p><p class="row__sub">You have exercised 6 days in a row</p></div>
+          </div>
+          <div class="week">
+            <div class="week__day"><span class="week__dot is-done"><img src="assets/icon-check-16-dark.svg" width="16" height="16" alt="" /></span>M</div>
+            <div class="week__day"><span class="week__dot is-done"><img src="assets/icon-check-16-dark.svg" width="16" height="16" alt="" /></span>T</div>
+            <div class="week__day"><span class="week__dot is-done"><img src="assets/icon-check-16-dark.svg" width="16" height="16" alt="" /></span>W</div>
+            <div class="week__day"><span class="week__dot is-done"><img src="assets/icon-check-16-dark.svg" width="16" height="16" alt="" /></span>T</div>
+            <div class="week__day"><span class="week__dot is-done"><img src="assets/icon-check-16-dark.svg" width="16" height="16" alt="" /></span>F</div>
+            <div class="week__day"><span class="week__dot is-done"><img src="assets/icon-check-16-dark.svg" width="16" height="16" alt="" /></span>S</div>
+            <div class="week__day"><span class="week__dot"></span>S</div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box"><p class="stat-box__label">Time</p><p class="stat-box__value" data-complete-time>3 min</p></div>
+            <div class="stat-box"><p class="stat-box__label">Today</p><p class="stat-box__value">3 of 3</p></div>
+            <div class="stat-box"><p class="stat-box__label">This week</p><p class="stat-box__value">86%</p></div>
+          </div>
+        </div>
+        <button class="app-btn app-btn--primary" data-go="exercises">Back to Exercises</button>
+        <button class="app-btn app-btn--secondary" data-go="dashboard">View Dashboard</button>
+      </div>
+    </section>
+
+    <!-- Exercise Library (Figma 70:896) -->
+    <section class="screen dark" data-screen="exercise-library" data-title="Exercise Library" data-nav="exercises">
+      <div class="content content--scroll" style="top:70px; gap:14px">
+        <h1 class="t-h30 w-full">Exercise Library</h1>
+        <p class="t-sub w-full">Scoliosis-specific exercises (PSSE) and stretches</p>
+        <input class="app-input" type="search" placeholder="Search exercises" data-lib-search aria-label="Search exercises" />
+        <div class="chips" data-chips="libFilter">
+          <button class="app-chip is-selected">All</button>
+          <button class="app-chip">Basics</button>
+          <button class="app-chip">Yoga</button>
+          <button class="app-chip">Upper back</button>
+          <button class="app-chip">Lower back</button>
+          <button class="app-chip">Core</button>
+          <button class="app-chip">Breathing</button>
+        </div>
+        <div class="glass-card glass-card--16 list-card" style="gap:12px" data-lib-list>
+          <p class="t-sub center w-full" data-lib-empty hidden>No exercises match your search.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Yoga Session (Figma 72:481) -->
+    <section class="screen dark" data-screen="yoga-session" data-title="Yoga Session">
+      <div class="content content--scroll" style="top:60px; gap:14px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-back aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Yoga Session</p>
+        </div>
+        <button class="media-card" style="height:120px; gap:8px" data-demo>
+          <span class="icon-badge icon-badge--peach icon-badge--52"><img src="assets/icon-play-26.svg" width="26" height="26" alt="" /></span>
+          <span class="row__sub" data-demo-label>Guided video · 12 min</span>
+        </button>
+        <h1 class="t-h24 w-full">Gentle Scoliosis Yoga Flow</h1>
+        <div class="pill-row">
+          <span class="pill pill--glass-strong">12 min</span>
+          <span class="pill pill--glass-strong">Easy</span>
+          <span class="pill pill--glass-strong">5 poses</span>
+        </div>
+        <div class="glass-card glass-card--16">
+          <div class="row">
+            <div class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-target-18.svg" width="18" height="18" alt="" /></div>
+            <div class="row__text"><p class="row__title">Why this was recommended</p><p class="row__sub">Your right-side lean increased this week. These poses stretch the tight side and strengthen the weaker side of your curve.</p></div>
+          </div>
+        </div>
+        <p class="t-body-bold w-full">Poses</p>
+        <div class="glass-card glass-card--16" style="gap:10px">
+          <div class="row"><div class="step-num step-num--28">1</div><p class="t-14-white">Cat–Cow</p><p class="t-12-bold-peach">2 min</p></div>
+          <div class="row"><div class="step-num step-num--28">2</div><p class="t-14-white">Side-lying stretch (convex side up)</p><p class="t-12-bold-peach">2 min</p></div>
+          <div class="row"><div class="step-num step-num--28">3</div><p class="t-14-white">Child's pose with side reach</p><p class="t-12-bold-peach">3 min</p></div>
+          <div class="row"><div class="step-num step-num--28">4</div><p class="t-14-white">Bridge</p><p class="t-12-bold-peach">2 min</p></div>
+          <div class="row"><div class="step-num step-num--28">5</div><p class="t-14-white">Supine twist</p><p class="t-12-bold-peach">3 min</p></div>
+        </div>
+        <button class="app-btn app-btn--primary" data-start-yoga>Start Yoga Session</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         INSIGHTS
+         ===================================================================== -->
+
+    <!-- Dashboard (paired): today overview + Insights window + recent sessions -->
+    <section class="screen dark" data-screen="dashboard" data-variant="paired" data-title="Dashboard" data-nav="dashboard">
+      <div class="content content--scroll" style="top:56px; gap:14px">
+        <div class="split-row">
+          <div class="row__text"><p class="t-sub" data-greeting>Good afternoon</p><h1 class="t-h30">Dashboard</h1></div>
+          <div class="dash-actions">
+            <button class="icon-badge icon-badge--glass" data-go="share-physio" aria-label="Share report"><img src="assets/icon-share.svg" width="20" height="20" alt="" /></button>
+            <button class="icon-badge icon-badge--peach bell-btn bell-btn--inline" data-go="notifications" aria-label="Notifications"><img src="assets/icon-bell-18.svg" width="18" height="18" alt="" /><span class="bell-dot" data-unread-dot></span></button>
+          </div>
+        </div>
+
+        <!-- Today -->
+        <div class="glass-card" style="gap:14px">
+          <div class="split-row">
+            <div class="device-card__id">
+              <div class="device-card__icon"><img src="assets/icon-bluetooth-24.svg" width="24" height="24" alt="" /></div>
+              <div><p class="device-card__name">Unslouch Band</p><p class="device-card__sync">Battery 85% · Synced 2m ago</p></div>
+            </div>
+            <span class="pill pill--green"><img src="assets/dot.svg" width="8" height="8" alt="" /> Connected</span>
+          </div>
+          <div class="row" style="gap:16px">
+            <div class="progress-ring" style="--size:112px; --ring-w:8; --ring-pct:92; --ring-color:var(--green)">
+              <img src="assets/ring-track-130.svg" width="112" height="112" alt="" />
+              <svg class="progress-ring__value" viewBox="0 0 130 130" aria-hidden="true"><circle cx="65" cy="65" r="61.1" pathLength="100" /></svg>
+              <span class="progress-ring__label"><span class="t-num34">92%</span><span class="t-11">Today</span></span>
+            </div>
+            <div class="row__text" style="gap:6px">
+              <p class="t-caps">TODAY'S SCORE</p>
+              <p class="t-body-bold">Great posture day</p>
+              <span class="pill pill--green" style="align-self:flex-start">+4% vs yesterday</span>
+              <p class="row__sub">Longest upright streak: 48 min</p>
+            </div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box"><p class="stat-box__label">Upright</p><p class="stat-box__value">5h 12m</p></div>
+            <div class="stat-box"><p class="stat-box__label">Slouches</p><p class="stat-box__value">12</p></div>
+            <div class="stat-box"><p class="stat-box__label">Alerts</p><p class="stat-box__value">3</p></div>
+          </div>
+        </div>
+
+        <!-- Daily goals -->
+        <div class="glass-card" style="gap:14px">
+          <div class="split-row"><p class="t-body-bold">Daily goals</p><span class="t-12-bold-peach" data-goals-done>1 of 3 done</span></div>
+          <div class="goal">
+            <div class="split-row"><p class="row__title">Upright time</p><p class="row__sub">5h 12m / 6h</p></div>
+            <div class="bar bar--8"><div class="bar__fill" style="width:87%"></div></div>
+          </div>
+          <div class="goal">
+            <div class="split-row"><p class="row__title">Exercises</p><p class="row__sub" data-goal-ex>10 / 15 min</p></div>
+            <div class="bar bar--8"><div class="bar__fill" data-goal-ex-bar style="width:66%"></div></div>
+          </div>
+          <div class="goal">
+            <div class="split-row"><p class="row__title">Movement breaks</p><p class="row__sub">4 / 4 · Done</p></div>
+            <div class="bar bar--8"><div class="bar__fill bar__fill--green" style="width:100%"></div></div>
+          </div>
+        </div>
+
+        <!-- Insights window -->
+        <div class="glass-card dash-panel" style="gap:12px">
+          <div class="split-row">
+            <div class="row" style="gap:10px; width:auto">
+              <span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/nav-insights.svg" width="18" height="18" alt="" /></span>
+              <p class="t-body-bold">Insights</p>
+            </div>
+            <button class="text-link text-link--12" data-go="share-physio">Share report</button>
+          </div>
+          <div class="chips" data-chips="period">
+            <button class="app-chip">Day</button>
+            <button class="app-chip is-selected">Week</button>
+            <button class="app-chip">Month</button>
+          </div>
+          <div class="split-row">
+            <div class="row__text"><p class="row__sub" data-score-label>Average score</p><p class="t-h32" data-score-value>87%</p></div>
+            <span class="pill pill--green" data-score-delta>+5% vs last week</span>
+          </div>
+          <div class="bar-chart" data-bar-chart></div>
+          <div class="divider"></div>
+          <p class="t-body-bold w-full">Slouch time by activity</p>
+          <div data-activity-rows style="display:contents"></div>
+          <div class="divider"></div>
+          <button class="row row--link" data-go="session-detail">
+            <span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-clock-18.svg" width="18" height="18" alt="" /></span>
+            <span class="row__text"><span class="row__title">Most alerted time</span><span class="row__sub" data-insight-time>2:00 – 3:00 PM on weekdays</span></span>
+            <img src="assets/icon-chevron.svg" width="20" height="20" alt="" />
+          </button>
+          <button class="row row--link" data-go="session-detail">
+            <span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-warning-18.svg" width="18" height="18" alt="" /></span>
+            <span class="row__text"><span class="row__title">Most common pattern</span><span class="row__sub">Forward slouch while sitting</span></span>
+            <img src="assets/icon-chevron.svg" width="20" height="20" alt="" />
+          </button>
+        </div>
+
+        <!-- Recent sessions -->
+        <div class="split-row"><p class="t-body-bold">Recent sessions</p><button class="text-link text-link--12" data-go="session-detail">Latest details</button></div>
+        <div class="glass-card glass-card--16 list-card" style="gap:12px" data-recent-sessions></div>
+
+        <!-- Highlights -->
+        <p class="t-body-bold w-full">Highlights</p>
+        <div class="stats-row">
+          <div class="stat-box"><p class="stat-box__label">Streak</p><p class="stat-box__value">5 days</p></div>
+          <div class="stat-box"><p class="stat-box__label">Best session</p><p class="stat-box__value">45m</p></div>
+          <div class="stat-box"><p class="stat-box__label">This week</p><p class="stat-box__value">+5%</p></div>
+        </div>
+
+        <button class="app-btn app-btn--primary" data-go="live-session">Start Session</button>
+      </div>
+    </section>
+
+    <!-- Dashboard – band paired, no sessions yet (first session guide) -->
+    <section class="screen dark" data-screen="dashboard" data-variant="new" data-title="Dashboard – first session" data-nav="dashboard">
+      <div class="content content--scroll" style="top:56px; gap:14px">
+        <div class="split-row">
+          <div class="row__text"><p class="t-sub" data-greeting>Welcome</p><h1 class="t-h30">Dashboard</h1></div>
+          <div class="dash-actions">
+            <button class="icon-badge icon-badge--peach bell-btn bell-btn--inline" data-go="notifications" aria-label="Notifications"><img src="assets/icon-bell-18.svg" width="18" height="18" alt="" /><span class="bell-dot" data-unread-dot></span></button>
+          </div>
+        </div>
+
+        <div class="glass-card" style="gap:14px">
+          <div class="split-row">
+            <div class="device-card__id">
+              <div class="device-card__icon"><img src="assets/icon-bluetooth-24.svg" width="24" height="24" alt="" /></div>
+              <div><p class="device-card__name">Unslouch Band</p><p class="device-card__sync">Ready for your first session</p></div>
+            </div>
+            <span class="pill pill--green"><img src="assets/dot.svg" width="8" height="8" alt="" /> Connected</span>
+          </div>
+          <div class="empty-state">
+            <div class="icon-badge icon-badge--peach icon-badge--56 sparkle"><img src="assets/icon-sparkles-24.svg" width="24" height="24" alt="" /></div>
+            <p class="t-body-bold">No tracking data yet</p>
+            <p class="t-sub center">Start your first posture session to begin collecting insights and building your daily score.</p>
+          </div>
+        </div>
+
+        <div class="glass-card" style="padding:16px 20px; gap:14px">
+          <div class="split-row"><p class="t-body-bold">First session guide</p><span class="pill pill--glass-strong">3 steps</span></div>
+          <div class="row row--top"><div class="step-num step-num--40">1</div><div class="row__text"><p class="row__title">Wear the band</p><p class="row__sub">Clip it on between your shoulder blades and keep Bluetooth on.</p></div></div>
+          <div class="row row--top"><div class="step-num step-num--40">2</div><div class="row__text"><p class="row__title">Start a session</p><p class="row__sub">Tap Start First Session below to begin tracking. Sit as you normally would.</p></div></div>
+          <div class="row row--top"><div class="step-num step-num--40">3</div><div class="row__text"><p class="row__title">Keep it on</p><p class="row__sub">Unslouch captures your posture and gently buzzes if you slouch. End the session when you're done.</p></div></div>
+        </div>
+
+        <div class="glass-card glass-card--16" style="gap:10px">
+          <p class="t-caps">AFTER YOUR FIRST SESSION</p>
+          <div class="row"><span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-target-18.svg" width="18" height="18" alt="" /></span><div class="row__text"><p class="row__title">Today's score &amp; daily goals</p><p class="row__sub">See how upright you stayed</p></div></div>
+          <div class="row"><span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/nav-insights.svg" width="18" height="18" alt="" /></span><div class="row__text"><p class="row__title">Insights &amp; trends</p><p class="row__sub">Daily, weekly and monthly patterns</p></div></div>
+        </div>
+
+        <button class="app-btn app-btn--primary" data-go="live-session">Start First Session</button>
+        <button class="text-link w-full" data-go="calib-intro">Recalibrate before starting</button>
+      </div>
+    </section>
+
+    <!-- Dashboard – no band paired -->
+    <section class="screen dark" data-screen="dashboard" data-variant="unpaired" data-title="Dashboard – no band" data-nav="dashboard">
+      <div class="content content--scroll content--center" style="top:60px; gap:12px">
+        <h1 class="t-h30 w-full">Dashboard</h1>
+        <div class="orb-wrap" aria-hidden="true">
+          <div class="orb orb--sm">
+            <span class="orb__wave"></span><span class="orb__wave"></span><span class="orb__wave"></span>
+            <span class="orb__sweep"></span><span class="orb__track"></span>
+            <div class="orb__core"><span class="orb__icon"><img src="assets/icon-bluetooth-32.svg" width="32" height="32" alt="" /></span></div>
+          </div>
+        </div>
+        <h2 class="t-h26 center w-full">Connect Your Device First</h2>
+        <p class="t-sub center w-full">Your dashboard fills with today’s posture score, daily goals and insights once your Unslouch Band is paired.</p>
+        <button class="app-btn app-btn--primary" data-go="pairing">Connect Device</button>
+        <button class="text-link w-full" data-go="device-unpaired">Why do I need a band?</button>
+        <div class="split-row" style="margin-top:6px"><p class="t-body-bold">Today</p><span class="pill pill--glass-strong">Locked until paired</span></div>
+        <div class="stats-row stats-row--locked">
+          <div class="stat-box"><p class="stat-box__label">Score</p><p class="stat-box__value">--</p></div>
+          <div class="stat-box"><p class="stat-box__label">Upright</p><p class="stat-box__value">--</p></div>
+          <div class="stat-box"><p class="stat-box__label">Alerts</p><p class="stat-box__value">--</p></div>
+        </div>
+        <div class="glass-card" style="padding:16px 20px; gap:12px">
+          <p class="t-caps">WHILE YOU WAIT</p>
+          <button class="row row--link" data-go="exercises"><span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-person-18.svg" width="18" height="18" alt="" /></span><span class="row__text"><span class="row__title">Basic stretches</span><span class="row__sub">No band needed · 1–5 min each</span></span><img src="assets/icon-chevron.svg" width="20" height="20" alt="" /></button>
+          <div class="divider"></div>
+          <button class="row row--link" data-go="reminders"><span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-clock-18.svg" width="18" height="18" alt="" /></span><span class="row__text"><span class="row__title">Set up reminders</span><span class="row__sub">Get nudged to stretch and take breaks</span></span><img src="assets/icon-chevron.svg" width="20" height="20" alt="" /></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Session Detail (Figma 70:1111) -->
+    <section class="screen dark" data-screen="session-detail" data-title="Session Detail" data-nav="dashboard">
+      <div class="content content--scroll" style="top:60px; gap:14px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-back aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Session Details</p>
+        </div>
+        <p class="t-sub w-full">Monday, 9 Nov · 13:05 – 13:47</p>
+        <div class="stats-row">
+          <div class="stat-box"><p class="stat-box__label">Score</p><p class="stat-box__value">88%</p></div>
+          <div class="stat-box"><p class="stat-box__label">Duration</p><p class="stat-box__value">42m</p></div>
+          <div class="stat-box"><p class="stat-box__label">Alerts</p><p class="stat-box__value">4</p></div>
+        </div>
+        <div class="glass-card" style="gap:10px">
+          <p class="t-body-bold w-full">Posture timeline</p>
+          <div class="timeline" data-timeline>
+            <span class="tl tl--good" style="width:37px" title="13:05–13:11 · Good"></span>
+            <span class="tl tl--slouch" style="width:12px" title="13:18 · Forward slouch 14°"></span>
+            <span class="tl tl--good" style="width:62px" title="13:19–13:25 · Good"></span>
+            <span class="tl tl--slouch" style="width:12px" title="13:26 · Side lean 9° (false alarm)"></span>
+            <span class="tl tl--bend" style="width:24px" title="13:29 · Bending (ignored)"></span>
+            <span class="tl tl--good" style="width:49px" title="13:30–13:32 · Good"></span>
+            <span class="tl tl--slouch" style="width:12px" title="13:33 · Forward slouch 16°"></span>
+            <span class="tl tl--good" style="width:37px" title="13:34–13:40 · Good"></span>
+            <span class="tl tl--slouch" style="width:12px" title="13:41 · Forward slouch 12°"></span>
+            <span class="tl tl--good" style="width:24px" title="13:42–13:47 · Good"></span>
+          </div>
+          <div class="split-row t-11"><span>13:05</span><span data-tl-readout></span><span>13:47</span></div>
+          <div class="legend">
+            <span><img src="assets/legend-good.svg" width="8" height="8" alt="" /> Good</span>
+            <span><img src="assets/legend-slouch.svg" width="8" height="8" alt="" /> Slouch</span>
+            <span><img src="assets/legend-bending.svg" width="8" height="8" alt="" /> Bending (ignored)</span>
+          </div>
+        </div>
+        <div class="glass-card glass-card--16 list-card" style="gap:12px">
+          <p class="t-body-bold w-full">Alerts</p>
+          <div class="row"><p class="t-14-bold-peach">13:18</p><p class="t-13-white">Forward slouch · 14° · 30 s</p><span class="pill pill--green">Corrected</span></div>
+          <div class="divider"></div>
+          <div class="row"><p class="t-14-bold-peach">13:26</p><p class="t-13-white">Side lean · 9° · 45 s</p><span class="pill pill--warn">False alarm</span></div>
+          <div class="divider"></div>
+          <div class="row"><p class="t-14-bold-peach">13:33</p><p class="t-13-white">Forward slouch · 16° · 32 s</p><span class="pill pill--green">Corrected</span></div>
+          <div class="divider"></div>
+          <div class="row"><p class="t-14-bold-peach">13:41</p><p class="t-13-white">Forward slouch · 12° · 30 s</p><span class="pill pill--green">Corrected</span></div>
+        </div>
+        <p class="t-reason">Bending at 13:29 was recognised as an activity and not counted. You reported the 13:26 alert as a false alarm, which helps tune your model.</p>
+      </div>
+    </section>
+
+    <!-- Share with Physiotherapist (Figma 70:1201) -->
+    <section class="screen dark" data-screen="share-physio" data-title="Share with Physiotherapist">
+      <div class="content content--scroll" style="top:60px; gap:16px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-back aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Share Report</p>
+        </div>
+        <h1 class="t-h24 w-full">Share with Your Physiotherapist</h1>
+        <p class="t-sub w-full">Give your clinician real-world posture data between visits.</p>
+        <p class="t-body-bold w-full">Date range</p>
+        <div class="chips" data-chips="range">
+          <button class="app-chip">Last 7 days</button>
+          <button class="app-chip is-selected">Last 30 days</button>
+          <button class="app-chip">Custom</button>
+        </div>
+        <div class="glass-card">
+          <p class="t-caps">INCLUDE</p>
+          <div class="row"><div class="row__text"><p class="row__title">Posture scores &amp; trends</p><p class="row__sub">Daily scores, slouch time by activity</p></div><button class="switch" aria-pressed="true" aria-label="Include posture scores"><img src="assets/toggle-on.svg" width="44" height="24" alt="" /></button></div>
+          <div class="row"><div class="row__text"><p class="row__title">Alert history</p><p class="row__sub">Every alert and how you responded</p></div><button class="switch" aria-pressed="true" aria-label="Include alert history"><img src="assets/toggle-on.svg" width="44" height="24" alt="" /></button></div>
+          <div class="row"><div class="row__text"><p class="row__title">Exercise adherence</p><p class="row__sub">Completed vs recommended exercises</p></div><button class="switch" aria-pressed="true" aria-label="Include exercise adherence"><img src="assets/toggle-on.svg" width="44" height="24" alt="" /></button></div>
+          <div class="row"><div class="row__text"><p class="row__title">Calibration baseline</p><p class="row__sub">Pitch, roll and yaw reference</p></div><button class="switch" aria-pressed="false" aria-label="Include calibration baseline"><img src="assets/toggle-off.svg" width="44" height="24" alt="" /></button></div>
+        </div>
+        <button class="app-btn app-btn--primary" data-download-report>Download PDF Report</button>
+        <button class="app-btn app-btn--secondary" data-copy-secure>Copy Secure Link</button>
+        <p class="t-hint center w-full">Links expire after 14 days. You can revoke access anytime.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PROFILE & SETTINGS
+         ===================================================================== -->
+
+    <!-- User Profile (Figma 12:187) -->
+    <section class="screen dark" data-screen="profile" data-title="User Profile" data-nav="profile">
+      <h1 class="t-h30 abs-title">Profile</h1>
+      <div class="content content--scroll" style="top:145px; gap:14px">
+        <div class="center-row" style="flex-direction:column; align-items:center; gap:10px">
+          <div class="icon-badge icon-badge--peach icon-badge--64" data-profile-avatar><img src="assets/icon-user-48.svg" width="48" height="48" alt="" /></div>
+          <div class="center" style="display:flex; flex-direction:column; gap:4px">
+            <p class="t-22-bold" data-bind="fullName">Alex Rivera</p>
+            <p class="t-sub" data-bind="email">alex.rivera@unslouch.com</p>
+          </div>
+        </div>
+        <div class="section">
+          <div class="split-row"><p class="t-body-bold">Account Settings</p><button class="text-link text-link--12" data-go="settings">All settings</button></div>
+          <div class="glass-card" style="padding:16px 20px; gap:12px">
+            <div class="row"><div class="row__text"><p class="row__title">Notification Alerts</p><p class="row__sub">Vibration &amp; Sound</p></div><button class="switch" aria-pressed="true" aria-label="Notification alerts"><img src="assets/toggle-on-profile.svg" data-on="assets/toggle-on-profile.svg" width="44" height="24" alt="" /></button></div>
+            <div class="divider"></div>
+            <div class="row"><div class="row__text"><p class="row__title">Data Sync</p><p class="row__sub" data-sync-label>Automatic</p></div><button class="switch" aria-pressed="true" aria-label="Data sync" data-sync-switch><img src="assets/toggle-on-profile.svg" data-on="assets/toggle-on-profile.svg" width="44" height="24" alt="" /></button></div>
+          </div>
+        </div>
+        <div class="section">
+          <p class="t-body-bold">Connected Device</p>
+          <div class="glass-card" style="padding:16px 20px; gap:12px">
+            <div class="split-row">
+              <div class="device-card__id">
+                <div class="device-card__icon"><img src="assets/icon-bluetooth-24.svg" width="24" height="24" alt="" /></div>
+                <div><p class="device-card__name">Unslouch Band</p><p class="device-card__sync" data-profile-battery>Battery: 85%</p></div>
+              </div>
+              <span class="pill pill--green" data-profile-status><img src="assets/dot.svg" width="8" height="8" alt="" /> <span>Connected</span></span>
+            </div>
+            <button class="app-btn app-btn--secondary app-btn--48" data-go="manage-device" data-profile-device-btn>Manage Device</button>
+          </div>
+        </div>
+        <div class="section">
+          <p class="t-body-bold">Posture Preferences</p>
+          <button class="glass-card card-link" style="padding:16px 20px" data-go="alert-settings">
+            <span class="split-row"><span class="row__text"><span class="row__title">Alert Sensitivity</span><span class="row__sub" data-sens-label>Medium</span></span><span class="bar" style="width:120px; height:4px; border-radius:2px"><span class="bar__fill" data-sens-bar style="display:block; width:50%"></span></span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings (Figma 70:1251) -->
+    <section class="screen dark" data-screen="settings" data-title="Settings" data-nav="profile">
+      <div class="content content--scroll" style="top:60px; gap:14px">
+        <h1 class="t-h30 w-full">Settings</h1>
+        <p class="t-caps">ACCOUNT</p>
+        <div class="glass-card glass-card--16 list-card" style="gap:12px">
+          <button class="row row--link" data-go="edit-profile"><span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-user-18.svg" width="18" height="18" alt="" /></span><span class="row__text"><span class="row__title">Edit Profile</span><span class="row__sub">Name, email, scoliosis type</span></span><img src="assets/icon-chevron.svg" width="20" height="20" alt="" /></button>
+          <div class="divider"></div>
+          <button class="row row--link" data-go="unslouch-plus"><span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-crown-18.svg" width="18" height="18" alt="" /></span><span class="row__text"><span class="row__title">Unslouch Plus</span><span class="row__sub" data-plus-label>Unlock AI exercise plans</span></span><img src="assets/icon-chevron.svg" width="20" height="20" alt="" /></button>
+          <div class="divider"></div>
+          <button class="row row--link" data-go="share-physio"><span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-share-18.svg" width="18" height="18" alt="" /></span><span class="row__text"><span class="row__title">Share with Physiotherapist</span><span class="row__sub">Export a PDF or secure link</span></span><img src="assets/icon-chevron.svg" width="20" height="20" alt="" /></button>
+        </div>
+        <p class="t-caps">DEVICE &amp; ALERTS</p>
+        <div class="glass-card glass-card--16 list-card" style="gap:12px">
+          <button class="row row--link" data-go="manage-device"><span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/fix-bluetooth.svg" width="18" height="18" alt="" /></span><span class="row__text"><span class="row__title">Manage Device</span><span class="row__sub" data-device-label>Unslouch Band · 85%</span></span><img src="assets/icon-chevron.svg" width="20" height="20" alt="" /></button>
+          <div class="divider"></div>
+          <button class="row row--link" data-go="alert-settings"><span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-bell-18.svg" width="18" height="18" alt="" /></span><span class="row__text"><span class="row__title">Alert Settings</span><span class="row__sub" data-alert-summary>30 s delay · Medium sensitivity</span></span><img src="assets/icon-chevron.svg" width="20" height="20" alt="" /></button>
+          <div class="divider"></div>
+          <button class="row row--link" data-go="reminders"><span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-clock-18.svg" width="18" height="18" alt="" /></span><span class="row__text"><span class="row__title">Reminders</span><span class="row__sub" data-reminder-summary>Smart timing · around 19:10</span></span><img src="assets/icon-chevron.svg" width="20" height="20" alt="" /></button>
+          <div class="divider"></div>
+          <button class="row row--link" data-go="reminders"><span class="icon-badge icon-badge--peach icon-badge--36"><img src="assets/icon-globe-18.svg" width="18" height="18" alt="" /></span><span class="row__text"><span class="row__title">Language</span><span class="row__sub" data-language-label>English</span></span><img src="assets/icon-chevron.svg" width="20" height="20" alt="" /></button>
+        </div>
+        <button class="app-btn app-btn--secondary" data-logout>Log Out</button>
+      </div>
+    </section>
+
+    <!-- Edit Profile (Figma 70:1357) -->
+    <section class="screen dark" data-screen="edit-profile" data-title="Edit Profile">
+      <form class="content content--scroll" style="top:60px; gap:14px" data-form="edit-profile" novalidate>
+        <div class="top-bar">
+          <button type="button" class="icon-badge icon-badge--glass" data-back aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Edit Profile</p>
+        </div>
+        <div class="center-row">
+          <label class="avatar-picker">
+            <span class="icon-badge icon-badge--peach icon-badge--80" data-avatar><img src="assets/icon-user-36.svg" width="36" height="36" alt="" /></span>
+            <span class="t-12-bold-peach">Change photo</span>
+            <input type="file" accept="image/*" hidden data-avatar-input />
+          </label>
+        </div>
+        <label class="field"><span class="field__label">Full name</span><input class="app-input" name="fullName" value="Alex Rivera" autocomplete="name" /></label>
+        <label class="field"><span class="field__label">Email</span><input class="app-input" name="email" type="email" value="alex.rivera@unslouch.com" autocomplete="email" /></label>
+        <p class="field__label">Scoliosis type</p>
+        <div class="chips" data-chips="scoliosis">
+          <button type="button" class="app-chip is-selected">Thoracic</button>
+          <button type="button" class="app-chip">Lumbar</button>
+          <button type="button" class="app-chip">Thoracolumbar</button>
+          <button type="button" class="app-chip">Not diagnosed</button>
+        </div>
+        <p class="field__label">Daily exercise goal</p>
+        <div class="chips" data-chips="goal">
+          <button type="button" class="app-chip">10 min</button>
+          <button type="button" class="app-chip is-selected">15 min</button>
+          <button type="button" class="app-chip">20 min</button>
+          <button type="button" class="app-chip">30 min</button>
+        </div>
+        <button type="submit" class="app-btn app-btn--primary">Save Changes</button>
+        <button type="button" class="text-link w-full" style="color:var(--danger)" data-toast="Account deletion is disabled in this prototype">Delete account</button>
+      </form>
+    </section>
+
+    <!-- Manage Device (Figma 70:1403) -->
+    <section class="screen dark" data-screen="manage-device" data-title="Manage Device">
+      <div class="content content--scroll" style="top:60px; gap:14px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-back aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Manage Device</p>
+        </div>
+        <div class="glass-card">
+          <div class="row">
+            <div class="icon-badge icon-badge--peach icon-badge--48" data-band-icon><img src="assets/icon-bluetooth-24b.svg" width="24" height="24" alt="" /></div>
+            <div class="row__text"><p class="row__title">Unslouch Band</p><p class="row__sub">UB-4F2A</p></div>
+            <span class="pill pill--green"><img src="assets/dot.svg" width="8" height="8" alt="" /> Connected</span>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box"><p class="stat-box__label">Battery</p><p class="stat-box__value">85%</p></div>
+            <div class="stat-box"><p class="stat-box__label">Firmware</p><p class="stat-box__value">v1.2</p></div>
+            <div class="stat-box"><p class="stat-box__label">Synced</p><p class="stat-box__value">2m</p></div>
+          </div>
+        </div>
+        <div class="glass-card" style="gap:12px">
+          <div class="row">
+            <div class="icon-badge icon-badge--peach"><img src="assets/icon-target-20.svg" width="20" height="20" alt="" /></div>
+            <div class="row__text"><p class="row__title">Posture baseline</p><p class="row__sub" data-baseline-label>Last calibrated 7 Nov 2026 · 14:32</p></div>
+          </div>
+          <button class="app-btn app-btn--secondary" data-go="calib-intro">Recalibrate</button>
+        </div>
+        <div class="glass-card" style="gap:12px">
+          <p class="row__title w-full">Vibration strength</p>
+          <input type="range" class="range" min="0" max="100" value="60" aria-label="Vibration strength" data-vibration />
+          <div class="split-row row__sub"><span>Gentle</span><span>Strong</span></div>
+          <button class="app-btn app-btn--secondary" data-test-vibration>Test Vibration</button>
+        </div>
+        <button class="app-btn app-btn--danger" data-unpair>Unpair Device</button>
+      </div>
+    </section>
+
+    <!-- Alert Settings (Figma 70:1456) -->
+    <section class="screen dark" data-screen="alert-settings" data-title="Alert Settings">
+      <div class="content content--scroll" style="top:60px; gap:14px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-back aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Alert Settings</p>
+        </div>
+        <div class="glass-card" style="gap:12px">
+          <p class="row__title w-full">Alert me after slouching for</p>
+          <div class="chips" data-chips="alertDelay">
+            <button class="app-chip">15 sec</button>
+            <button class="app-chip is-selected">30 sec</button>
+            <button class="app-chip">60 sec</button>
+            <button class="app-chip">2 min</button>
+          </div>
+        </div>
+        <div class="glass-card" style="gap:12px">
+          <div class="split-row"><p class="row__title">Sensitivity</p><p class="t-14-bold-peach" data-sens-value>Medium</p></div>
+          <input type="range" class="range" min="0" max="2" step="1" value="1" aria-label="Sensitivity" data-sensitivity />
+          <p class="row__sub">Higher sensitivity alerts on smaller deviations from your calibrated baseline.</p>
+        </div>
+        <div class="glass-card">
+          <div class="row"><div class="row__text"><p class="row__title">Vibrate band</p><p class="row__sub">Gentle buzz on your upper back</p></div><button class="switch" aria-pressed="true" aria-label="Vibrate band"><img src="assets/toggle-on.svg" width="44" height="24" alt="" /></button></div>
+          <div class="row"><div class="row__text"><p class="row__title">Browser notification</p><p class="row__sub">Show a pop-up on this device</p></div><button class="switch" aria-pressed="false" aria-label="Browser notification" data-browser-notif><img src="assets/toggle-off.svg" width="44" height="24" alt="" /></button></div>
+          <div class="row"><div class="row__text"><p class="row__title">Smart activity filter</p><p class="row__sub">Ignore bending, walking and stretching</p></div><button class="switch" aria-pressed="true" aria-label="Smart activity filter"><img src="assets/toggle-on.svg" width="44" height="24" alt="" /></button></div>
+          <div class="row"><div class="row__text"><p class="row__title">Quiet hours</p><p class="row__sub">No alerts 22:00 – 07:00</p></div><button class="switch" aria-pressed="true" aria-label="Quiet hours"><img src="assets/toggle-on.svg" width="44" height="24" alt="" /></button></div>
+        </div>
+        <button class="app-btn app-btn--primary" data-save-alerts>Save</button>
+      </div>
+    </section>
+
+    <!-- Reminders & Language (Figma 70:1510) -->
+    <section class="screen dark" data-screen="reminders" data-title="Reminders &amp; Language">
+      <div class="content content--scroll" style="top:60px; gap:14px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-back aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Reminders &amp; Language</p>
+        </div>
+        <div class="glass-card" style="gap:12px">
+          <div class="row"><div class="row__text"><p class="row__title">Exercise reminders</p><p class="row__sub">Nudge me to do my daily plan</p></div><button class="switch" aria-pressed="true" aria-label="Exercise reminders" data-reminders-switch><img src="assets/toggle-on.svg" width="44" height="24" alt="" /></button></div>
+          <div class="reminder-body" data-reminder-body>
+            <div class="chips" data-chips="reminderMode">
+              <button class="app-chip is-selected">Smart timing</button>
+              <button class="app-chip">Fixed time</button>
+            </div>
+            <p class="insight-note" data-smart-note>Learned from your routine: you finish 80% of exercises between 19:00 and 20:00 on weekdays, and skip more often on weekends.</p>
+            <div class="split-row"><p class="t-sub">Next reminder</p><span class="pill pill--glass-strong" data-next-reminder>≈ 19:10 today</span></div>
+            <div class="days" data-days>
+              <button class="day is-on" aria-pressed="true">M</button>
+              <button class="day is-on" aria-pressed="true">T</button>
+              <button class="day is-on" aria-pressed="true">W</button>
+              <button class="day is-on" aria-pressed="true">T</button>
+              <button class="day is-on" aria-pressed="true">F</button>
+              <button class="day" aria-pressed="false">S</button>
+              <button class="day" aria-pressed="false">S</button>
+            </div>
+          </div>
+        </div>
+        <div class="glass-card" style="gap:12px">
+          <div class="row"><div class="row__text"><p class="row__title">Movement breaks</p><p class="row__sub">Adapts to how long you usually sit before slouching</p></div><button class="switch" aria-pressed="true" aria-label="Movement breaks"><img src="assets/toggle-on.svg" width="44" height="24" alt="" /></button></div>
+          <p class="row__sub">Every</p>
+          <div class="chips" data-chips="breakEvery">
+            <button class="app-chip">30 min</button>
+            <button class="app-chip is-selected">45 min</button>
+            <button class="app-chip">60 min</button>
+          </div>
+        </div>
+        <div class="glass-card" style="gap:12px">
+          <div class="row">
+            <div class="icon-badge icon-badge--peach"><img src="assets/icon-globe-20.svg" width="20" height="20" alt="" /></div>
+            <div class="row__text"><p class="row__title">Language</p><p class="row__sub">App and notification language</p></div>
+          </div>
+          <div class="chips" data-chips="language">
+            <button class="app-chip is-selected">English</button>
+            <button class="app-chip">Bahasa Indonesia</button>
+          </div>
+        </div>
+        <button class="app-btn app-btn--primary" data-save-reminders>Save</button>
+      </div>
+    </section>
+
+    <!-- Unslouch Plus (Figma 70:1576) -->
+    <section class="screen dark" data-screen="unslouch-plus" data-title="Unslouch Plus">
+      <div class="content content--scroll" style="top:60px; gap:14px">
+        <button class="icon-badge icon-badge--glass" data-back aria-label="Close"><img src="assets/icon-close-white.svg" width="20" height="20" alt="" /></button>
+        <div class="center-row"><div class="icon-badge icon-badge--peach icon-badge--80"><img src="assets/icon-crown-38.svg" width="38" height="38" alt="" /></div></div>
+        <h1 class="t-h28 center w-full">Unslouch Plus</h1>
+        <p class="t-sub center w-full">Your personal physio coach between clinic visits.</p>
+        <div class="glass-card" style="gap:12px">
+          <div class="row" style="gap:10px"><span class="icon-badge icon-badge--green icon-badge--24"><img src="assets/icon-check-12.svg" width="12" height="12" alt="" /></span><p class="t-14-white">AI-personalised exercise plans</p></div>
+          <div class="row" style="gap:10px"><span class="icon-badge icon-badge--green icon-badge--24"><img src="assets/icon-check-12.svg" width="12" height="12" alt="" /></span><p class="t-14-white">Unlimited posture history &amp; trends</p></div>
+          <div class="row" style="gap:10px"><span class="icon-badge icon-badge--green icon-badge--24"><img src="assets/icon-check-12.svg" width="12" height="12" alt="" /></span><p class="t-14-white">Physiotherapist report sharing</p></div>
+          <div class="row" style="gap:10px"><span class="icon-badge icon-badge--green icon-badge--24"><img src="assets/icon-check-12.svg" width="12" height="12" alt="" /></span><p class="t-14-white">Advanced activity insights</p></div>
+        </div>
+        <div class="plan-row" role="radiogroup" aria-label="Billing period" data-plans>
+          <button class="plan" role="radio" aria-checked="false" data-plan="monthly"><span class="row__sub">Monthly</span><span class="t-18-bold">IDR 29.000</span><span class="row__sub">per month</span></button>
+          <button class="plan is-selected" role="radio" aria-checked="true" data-plan="yearly"><span class="row__sub">Yearly</span><span class="t-18-bold">IDR 249.000</span><span class="row__sub">per year</span><span class="pill pill--green">Save 28%</span></button>
+        </div>
+        <button class="app-btn app-btn--primary" data-start-trial>Start 7-Day Free Trial</button>
+        <p class="t-hint center w-full">Cancel anytime. Basic posture tracking and alerts stay free.</p>
+      </div>
+    </section>
+
+    <!-- Device Unpaired -->
+    <section class="screen dark" data-screen="device-unpaired" data-title="Device Unpaired" data-nav="profile">
+      <div class="content content--scroll" style="top:60px; gap:16px">
+        <div class="top-bar">
+          <button class="icon-badge icon-badge--glass" data-back aria-label="Back"><img src="assets/icon-back-white.svg" width="20" height="20" alt="" /></button>
+          <p class="top-bar__title">Your Band</p>
+        </div>
+        <div class="center-row">
+          <div class="unpaired-visual" aria-hidden="true">
+            <span class="unpaired-visual__ring"></span>
+            <span class="unpaired-visual__ring"></span>
+            <div class="icon-badge icon-badge--peach icon-badge--120 unpaired-visual__core">
+              <img src="assets/icon-bluetooth-32.svg" width="48" height="48" alt="" />
+              <span class="unpaired-visual__slash"></span>
+            </div>
+          </div>
+        </div>
+        <h1 class="t-h28 center w-full">No Band Paired</h1>
+        <p class="t-sub center w-full">Your Unslouch Band isn't connected to this device. Your exercises and settings are still here.</p>
+        <div class="glass-card" style="gap:12px">
+          <p class="t-caps">STILL AVAILABLE</p>
+          <div class="row"><span class="icon-badge icon-badge--32 icon-badge--green"><img src="assets/icon-check-16.svg" width="16" height="16" alt="" /></span><div class="row__text"><p class="row__title">Basic stretches</p><p class="row__sub">Simple moves anyone can do, no band needed</p></div></div>
+          <div class="row"><span class="icon-badge icon-badge--32 icon-badge--green"><img src="assets/icon-check-16.svg" width="16" height="16" alt="" /></span><div class="row__text"><p class="row__title">Exercise plans</p><p class="row__sub">Guided routines and the full library</p></div></div>
+          <div class="row"><span class="icon-badge icon-badge--32 icon-badge--green"><img src="assets/icon-check-16.svg" width="16" height="16" alt="" /></span><div class="row__text"><p class="row__title">Reminders</p><p class="row__sub">Exercise nudges and movement breaks</p></div></div>
+          <div class="divider"></div>
+          <p class="t-caps">NEEDS YOUR BAND</p>
+          <div class="row"><span class="icon-badge icon-badge--32 icon-badge--danger"><img src="assets/icon-x-16.svg" width="16" height="16" alt="" /></span><div class="row__text"><p class="row__title">Live posture tracking</p><p class="row__sub">Real-time angle and posture score</p></div></div>
+          <div class="row"><span class="icon-badge icon-badge--32 icon-badge--danger"><img src="assets/icon-x-16.svg" width="16" height="16" alt="" /></span><div class="row__text"><p class="row__title">Dashboard &amp; insights</p><p class="row__sub">Daily score, goals and weekly trends</p></div></div>
+          <div class="row"><span class="icon-badge icon-badge--32 icon-badge--danger"><img src="assets/icon-x-16.svg" width="16" height="16" alt="" /></span><div class="row__text"><p class="row__title">Slouch alerts</p><p class="row__sub">Gentle vibration when you slouch</p></div></div>
+          <div class="row"><span class="icon-badge icon-badge--32 icon-badge--danger"><img src="assets/icon-x-16.svg" width="16" height="16" alt="" /></span><div class="row__text"><p class="row__title">Form check</p><p class="row__sub">Live feedback during exercises</p></div></div>
+        </div>
+        <button class="app-btn app-btn--primary" data-go="pairing">Pair a Band</button>
+        <button class="app-btn app-btn--secondary" data-go="exercises">Try Basic Stretches</button>
+        <button class="text-link w-full" data-go="pairing-failed">Having trouble pairing?</button>
+      </div>
+    </section>
+
+    <!-- @@NEXT_SECTION@@ -->
+
+    <div class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <template id="nav-template">
+    <nav class="nav-bar" aria-label="Main">
+      <button class="nav-tab" aria-label="Home" data-tab="home" data-go="home"><img src="assets/nav-home.svg" width="25" height="25" alt="" /></button>
+      <button class="nav-tab" aria-label="Dashboard" data-tab="dashboard" data-go="dashboard"><img src="assets/nav-insights.svg" width="25" height="25" alt="" /></button>
+      <button class="nav-tab" aria-label="Exercises" data-tab="exercises" data-go="exercises"><img src="assets/nav-exercises.svg" width="25" height="25" alt="" /></button>
+      <button class="nav-tab" aria-label="Profile" data-tab="profile" data-go="profile"><img src="assets/nav-profile.svg" width="25" height="25" alt="" /></button>
+    </nav>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

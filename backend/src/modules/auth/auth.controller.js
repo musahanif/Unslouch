@@ -97,3 +97,15 @@ export const getCurrentUser = async (req, res) =>
     message: "Current user retrieved",
     data: { user: authService.getProfile(req.user) },
   });
+
+export const updateCurrentUser = async (req, res) => {
+  const user = await authService.updateProfile(
+    req.user.user_id,
+    req.validatedBody,
+  );
+
+  return sendSuccess(res, {
+    message: "Profile updated successfully",
+    data: { user },
+  });
+};

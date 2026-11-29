@@ -15,6 +15,8 @@ export const analyzeSessionWithMl = async (samples) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${env.ML_SERVICE_TOKEN}`,
+          "X-ML-Token": env.ML_SERVICE_TOKEN,
         },
         signal: controller.signal,
         body: JSON.stringify({

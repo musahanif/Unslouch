@@ -59,6 +59,35 @@ export const calibrationRepository = {
     });
   },
 
+  findLatestCommandForDevice(deviceId) {
+    return prisma.calibrationCommand.findFirst({
+      where: { device_id: deviceId },
+      orderBy: { requested_at: "desc" },
+      select: commandSelect,
+    });
+  },
+
+  cancelOpenForDevice(deviceId) {
+    return prisma.calibrationCommand.updateMany({
+      where: {
+        device_id: deviceId,
+        status: { in: ["PENDING", "PROCESSING"] },
+      },
+      data: { status: "CANCELLED" },
+    });
+  },
+
+  cancelCommandForDevice(deviceId, commandId) {
+    return prisma.calibrationCommand.updateMany({
+      where: {
+        command_id: commandId,
+        device_id: deviceId,
+        status: { in: ["PENDING", "PROCESSING"] },
+      },
+      data: { status: "CANCELLED" },
+    });
+  },
+
   findNextPendingCommand(deviceId) {
     return prisma.calibrationCommand.findFirst({
       where: {

@@ -7,6 +7,7 @@ import {
   requestPasswordReset,
   resendEmailVerification,
   resetPassword,
+  updateCurrentUser,
   verifyEmail,
 } from "./auth.controller.js";
 import {
@@ -15,12 +16,21 @@ import {
   validateRequestPasswordReset,
   validateResendVerification,
   validateResetPassword,
+  validateUpdateProfile,
   validateVerifyEmail,
 } from "./auth.validator.js";
 import { authenticate } from "../../middlewares/authMiddleware.js";
+import { createRateLimiter } from "../../middlewares/rateLimitMiddleware.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 
 const router = Router();
+
+const authWindowMs = 15 * 60 * 1000;
+const registerLimiter = createRateLimiter({ windowMs: authWindowMs, max: 10, keyPrefix: "auth:register" });
+const loginLimiter = createRateLimiter({ windowMs: authWindowMs, max: 15, keyPrefix: "auth:login" });
+const otpVerifyLimiter = createRateLimiter({ windowMs: authWindowMs, max: 15, keyPrefix: "auth:otp-verify" });
+const emailSendLimiter = createRateLimiter({ windowMs: authWindowMs, max: 5, keyPrefix: "auth:email-send" });
+const passwordResetLimiter = createRateLimiter({ windowMs: authWindowMs, max: 10, keyPrefix: "auth:pw-reset" });
 
 /**
  * @swagger
@@ -70,7 +80,7 @@ const router = Router();
  *       503:
  *         description: Account was created but verification email delivery failed
  */
-router.post("/register", validateRegister, asyncHandler(register));
+router.post("/register", registerLimiter, validateRegister, asyncHandler(register));
 
 /**
  * @swagger
@@ -106,6 +116,7 @@ router.post("/register", validateRegister, asyncHandler(register));
  */
 router.post(
   "/email-verification/verify",
+  otpVerifyLimiter,
   validateVerifyEmail,
   asyncHandler(verifyEmail),
 );
@@ -137,6 +148,7 @@ router.post(
  */
 router.post(
   "/email-verification/resend",
+  emailSendLimiter,
   validateResendVerification,
   asyncHandler(resendEmailVerification),
 );
@@ -172,7 +184,7 @@ router.post(
  *       403:
  *         description: Email address has not been verified
  */
-router.post("/login", validateLogin, asyncHandler(login));
+router.post("/login", loginLimiter, validateLogin, asyncHandler(login));
 
 /**
  * @swagger
@@ -201,6 +213,7 @@ router.post("/login", validateLogin, asyncHandler(login));
  */
 router.post(
   "/password-reset/request",
+  emailSendLimiter,
   validateRequestPasswordReset,
   asyncHandler(requestPasswordReset),
 );
@@ -238,6 +251,7 @@ router.post(
  */
 router.post(
   "/password-reset",
+  passwordResetLimiter,
   validateResetPassword,
   asyncHandler(resetPassword),
 );
@@ -273,5 +287,55 @@ router.post("/logout", authenticate, asyncHandler(logout));
  *         description: Authentication cookie is missing, expired, or invalid
  */
 router.get("/me", authenticate, asyncHandler(getCurrentUser));
+
+/**
+ * @swagger
+ * /api/auth/me:
+ *   patch:
+ *     summary: Update the current authenticated user's profile and posture alert settings
+ *     tags: [Auth]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 100
+ *               scoliosis_type:
+ *                 type: string
+ *                 nullable: true
+ *                 enum: [THORACIC, LUMBAR, S_CURVE]
+ *               target_daily_exercise_min:
+ *                 type: integer
+ *                 nullable: true
+ *                 minimum: 1
+ *                 maximum: 240
+ *               posture_alert_threshold_sec:
+ *                 type: integer
+ *                 nullable: true
+ *                 minimum: 3
+ *                 maximum: 300
+ *               exercise_guidance_restricted:
+ *                 type: boolean
+ *     responses:
+ *       200:
+ *         description: Profile updated successfully
+ *       400:
+ *         description: Invalid request body
+ *       401:
+ *         description: Authentication cookie is missing, expired, or invalid
+ */
+router.patch(
+  "/me",
+  authenticate,
+  validateUpdateProfile,
+  asyncHandler(updateCurrentUser),
+);
 
 export default router;

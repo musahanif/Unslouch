@@ -3,11 +3,14 @@ import { authenticate } from "../../middlewares/authMiddleware.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import {
   listExercises,
+  listUserExerciseLogs,
   listUserRecommendations,
+  logCatalogueExerciseCompletion,
   logExerciseCompletion,
 } from "./exercise.controller.js";
 import {
   validateCreateExerciseLog,
+  validateExerciseIdParam,
   validateListRecommendations,
   validateRecommendationIdParam,
 } from "./exercise.validator.js";
@@ -37,6 +40,51 @@ const recommendationRoutes = Router();
  *         description: Authentication required
  */
 exerciseRoutes.get("/", authenticate, asyncHandler(listExercises));
+
+/**
+ * @swagger
+ * /api/exercises/logs:
+ *   get:
+ *     summary: List completed exercise logs for the authenticated user
+ *     tags: [Exercises]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Exercise logs retrieved successfully
+ */
+exerciseRoutes.get(
+  "/logs",
+  authenticate,
+  validateListRecommendations,
+  asyncHandler(listUserExerciseLogs),
+);
+
+/**
+ * @swagger
+ * /api/exercises/{exerciseId}/logs:
+ *   post:
+ *     summary: Record completion of a catalogue exercise
+ *     tags: [Exercises]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: exerciseId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       201:
+ *         description: Exercise completion logged
+ */
+exerciseRoutes.post(
+  "/:exerciseId/logs",
+  authenticate,
+  validateExerciseIdParam,
+  validateCreateExerciseLog,
+  asyncHandler(logCatalogueExerciseCompletion),
+);
 
 /**
  * @swagger

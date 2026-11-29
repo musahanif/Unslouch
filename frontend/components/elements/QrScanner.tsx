@@ -7,10 +7,29 @@ type QrScannerProps = {
   onError: (message: string) => void;
 };
 
+function releaseVideoStreams(containerId: string) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const videos = container.querySelectorAll("video");
+  videos.forEach((video) => {
+    try {
+      const stream = video.srcObject as MediaStream | null;
+      stream?.getTracks().forEach((track) => track.stop());
+      video.pause();
+      video.srcObject = null;
+    } catch {
+      // Ignore cleanup errors during DOM teardown.
+    }
+  });
+}
+
 export function QrScanner({ onDecoded, onError }: QrScannerProps) {
   useEffect(() => {
+    const elementId = "pairing-qr-reader";
     let isActive = true;
     let hasStarted = false;
+    let startPromise: Promise<unknown> | null = null;
 
     let scanner: {
       start: (
@@ -20,78 +39,85 @@ export function QrScanner({ onDecoded, onError }: QrScannerProps) {
         onFailure: () => void,
       ) => Promise<unknown>;
       stop: () => Promise<void>;
+      clear: () => void;
     } | null = null;
 
     const stopScanner = async () => {
-      if (!scanner || !hasStarted) {
-        return;
+      if (startPromise) {
+        await startPromise.catch(() => undefined);
       }
 
-      const currentScanner = scanner;
-      hasStarted = false;
+      if (scanner && hasStarted) {
+        hasStarted = false;
+        await scanner.stop().catch(() => undefined);
+        try {
+          scanner.clear();
+        } catch {
+          // Ignore clear errors after stop.
+        }
+      }
 
-      await currentScanner.stop().catch(() => undefined);
+      releaseVideoStreams(elementId);
     };
 
     const startScanner = async () => {
       try {
         const { Html5Qrcode } = await import("html5-qrcode");
+        if (!isActive) return;
 
-        if (!isActive) {
-          return;
-        }
-
-        scanner = new Html5Qrcode("pairing-qr-reader");
-
-        await scanner.start(
+        scanner = new Html5Qrcode(elementId);
+        startPromise = scanner.start(
           { facingMode: "environment" },
           {
             fps: 10,
             qrbox: {
-              width: 250,
-              height: 250,
+              width: 220,
+              height: 220,
             },
           },
           async (decodedText) => {
-            if (!isActive) {
-              return;
-            }
-
+            if (!isActive) return;
             isActive = false;
             await stopScanner();
-
             onDecoded(decodedText);
           },
           () => {
-            // Ignore frames that do not contain a QR code.
+            // Ignore frames without QR code.
           },
         );
 
+        await startPromise;
         hasStarted = true;
 
-        // The user might leave the scan page before the camera starts.
         if (!isActive) {
           await stopScanner();
         }
       } catch (error) {
-        if (!isActive) {
-          return;
-        }
+        releaseVideoStreams(elementId);
+        if (!isActive) return;
 
-        onError(
+        const message =
           error instanceof Error
             ? error.message
-            : "Camera access could not be started.",
-        );
+            : "Camera access could not be started.";
+        // Suppress expected AbortError if user navigated away mid-play().
+        if (message.toLowerCase().includes("interrupted")) {
+          return;
+        }
+        onError(message);
       }
     };
 
-    void startScanner();
+    // Short delay avoids Chrome video play() AbortError under React StrictMode double-mount.
+    const bootTimer = window.setTimeout(() => {
+      if (isActive) {
+        void startScanner();
+      }
+    }, 100);
 
     return () => {
       isActive = false;
-
-      // React cleanup cannot await, but stopping the camera still runs safely.
+      window.clearTimeout(bootTimer);
       void stopScanner();
     };
   }, [onDecoded, onError]);
