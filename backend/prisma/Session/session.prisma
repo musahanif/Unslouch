@@ -10,7 +10,8 @@ model Session {
   total_good_posture_sec Int?
   total_slouch_sec       Int?
   status                 Session_Status?
-
+  analysis               SessionAnalysis?
+  
   telemetry_revision     Int @default(0)
 
 

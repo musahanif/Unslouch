@@ -1,5 +1,6 @@
 import { prisma } from "../../config/db.js";
 import { AppError } from "../../utils/AppError.js";
+import { analysisRepository } from "../analyses/analysis.repository.js";
 
 const calibrationSelect = {
   calibration_id: true,
@@ -159,7 +160,7 @@ export const sessionRepository = {
       throw new AppError("Session was not found", 404);
     }
 
-    if (existing.status === "COMPLETED") {
+    if (existing.status === "COMPLETED" || existing.status === "PROCESSING") {
       return {
         session: existing,
         alreadyCompleted: true,
@@ -167,10 +168,7 @@ export const sessionRepository = {
     }
 
     if (existing.status !== "FINISHING") {
-      throw new AppError(
-        "Session has not requested device finalization",
-        409,
-      );
+      throw new AppError("Session has not requested device finalization", 409);
     }
 
     const updated = await prisma.session.updateMany({
@@ -186,6 +184,17 @@ export const sessionRepository = {
     });
 
     if (updated.count === 1) {
+      await prisma.session.update({
+        where: {
+          session_id: sessionId,
+        },
+        data: {
+          status: "PROCESSING",
+        },
+      });
+
+      await analysisRepository.createPendingForSession(sessionId);
+
       return {
         session: await prisma.session.findFirst({
           where: {
@@ -206,7 +215,7 @@ export const sessionRepository = {
       select: sessionSelect,
     });
 
-    if (latest?.status === "COMPLETED") {
+    if (latest?.status === "COMPLETED" || latest?.status === "PROCESSING") {
       return {
         session: latest,
         alreadyCompleted: true,

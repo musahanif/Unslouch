@@ -34,3 +34,10 @@ enum Calibration_Command_Status {
   EXPIRED
   CANCELLED
 }
+
+enum Analysis_Status {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}

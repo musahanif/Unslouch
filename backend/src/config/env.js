@@ -34,6 +34,28 @@ const envSchema = z.object({
   SMTP_USER: z.string().min(1, "SMTP_USER is required"),
   SMTP_PASS: z.string().min(1, "SMTP_PASS is required"),
   SMTP_FROM: z.string().email("SMTP_FROM must be a valid email address"),
+  ML_SERVICE_URL: z
+    .url({
+      protocol: /^https?$/,
+      error: "ML_SERVICE_URL must be an absolute HTTP/HTTPS URL",
+    })
+    .default("http://localhost:8000"),
+
+  ML_SERVICE_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .min(1_000)
+    .max(300_000)
+    .default(60_000),
+
+  ANALYSIS_WORKER_POLL_MS: z.coerce
+    .number()
+    .int()
+    .min(1_000)
+    .max(60_000)
+    .default(5_000),
+
+  ANALYSIS_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
 });
 
 const parsed = envSchema.safeParse(process.env);

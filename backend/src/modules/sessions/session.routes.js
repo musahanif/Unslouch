@@ -8,8 +8,10 @@ import {
   getActiveDeviceSession,
   getSession,
   listSessions,
-  finalizeDeviceSession
+  finalizeDeviceSession,
 } from "./session.controller.js";
+import { getSessionAnalysis } from "../analyses/analysis.controller.js";
+
 import {
   validateCreateSession,
   validateListSessions,
@@ -98,6 +100,106 @@ userSessionRoutes.get(
 
 /**
  * @swagger
+ * /api/sessions/{sessionId}/analysis:
+ *   get:
+ *     summary: Get ML analysis results for a completed session
+ *     tags: [User Sessions]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: sessionId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The CUID of the session
+ *     responses:
+ *       200:
+ *         description: Session analysis retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Session analysis retrieved successfully
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     analysis:
+ *                       type: object
+ *                       properties:
+ *                         session_analysis_id:
+ *                           type: string
+ *                         session_id:
+ *                           type: string
+ *                         status:
+ *                           type: string
+ *                           enum: [PENDING, PROCESSING, COMPLETED, FAILED]
+ *                         model_version:
+ *                           type: string
+ *                           example: et-v1
+ *                         window_count:
+ *                           type: integer
+ *                           example: 58
+ *                         slouch_percent:
+ *                           type: number
+ *                           format: float
+ *                           example: 24.1
+ *                         percent_by_label:
+ *                           type: object
+ *                           example:
+ *                             sit_upright: 65.5
+ *                             sit_slouch: 24.1
+ *                             bend: 10.4
+ *                         completed_at:
+ *                           type: string
+ *                           format: date-time
+ *                         error_message:
+ *                           type: string
+ *                           nullable: true
+ *                         windows:
+ *                           type: array
+ *                           items:
+ *                             type: object
+ *                             properties:
+ *                               start_offset_ms:
+ *                                 type: integer
+ *                                 example: 2000
+ *                               label:
+ *                                 type: string
+ *                                 example: sit_slouch
+ *                               activity:
+ *                                 type: string
+ *                                 example: SITTING
+ *                               is_unfavorable:
+ *                                 type: boolean
+ *                                 example: true
+ *                               confidence:
+ *                                 type: number
+ *                                 format: float
+ *                                 example: 0.91
+ *       400:
+ *         description: Invalid session ID format
+ *       401:
+ *         description: Authentication cookie is missing, expired, or invalid
+ *       404:
+ *         description: Session analysis is not available or does not belong to the current user
+ */
+userSessionRoutes.get(
+  "/:sessionId/analysis",
+  authenticate,
+  validateSessionIdParam,
+  asyncHandler(getSessionAnalysis),
+);
+
+
+/**
+ * @swagger
  * /api/sessions/{sessionId}:
  *   get:
  *     summary: Get details of a specific tracking session
@@ -175,13 +277,40 @@ userSessionRoutes.post(
  *         description: Active session retrieved successfully (returns session metadata and calibration baseline, or null if no active session exists)
  *       401:
  *         description: Device authentication failed
- */ 
+ */
 firmwareSessionRoutes.get(
   "/sessions/active",
   authenticateDevice,
   asyncHandler(getActiveDeviceSession),
 );
 
+/**
+ * @swagger
+ * /api/device/sessions/{sessionId}/finalize:
+ *   post:
+ *     summary: Finalize a finishing session after the device uploads all pending telemetry
+ *     tags: [Firmware Sessions]
+ *     security:
+ *       - deviceAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: sessionId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The active session CUID
+ *     responses:
+ *       200:
+ *         description: Session finalized and queued for ML analysis
+ *       400:
+ *         description: Invalid session ID format
+ *       401:
+ *         description: Device authentication failed
+ *       404:
+ *         description: Session was not found
+ *       409:
+ *         description: Session is not in FINISHING state or does not belong to this device
+ */ 
 firmwareSessionRoutes.post(
   "/sessions/:sessionId/finalize",
   authenticateDevice,
