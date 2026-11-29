@@ -1,5 +1,6 @@
 import { prisma } from "../../config/db.js";
 import { env } from "../../config/env.js";
+import { exerciseService } from "../exercises/exercise.service.js";
 
 const analysisSelect = {
   session_analysis_id: true,
@@ -188,6 +189,11 @@ export const analysisRepository = {
         select: {
           session_id: true,
         },
+      });
+
+      await exerciseService.createRecommendationsForCompletedAnalysis(tx, {
+        sessionId: analysis.session_id,
+        result,
       });
 
       await tx.session.update({

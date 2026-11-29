@@ -11,7 +11,7 @@ import {
   finalizeDeviceSession,
 } from "./session.controller.js";
 import { getSessionAnalysis } from "../analyses/analysis.controller.js";
-
+import { getSessionRecommendations } from "../exercises/exercise.controller.js";
 import {
   validateCreateSession,
   validateListSessions,
@@ -197,6 +197,13 @@ userSessionRoutes.get(
   asyncHandler(getSessionAnalysis),
 );
 
+
+userSessionRoutes.get(
+  "/:sessionId/recommendations",
+  authenticate,
+  validateSessionIdParam,
+  asyncHandler(getSessionRecommendations),
+);
 
 /**
  * @swagger

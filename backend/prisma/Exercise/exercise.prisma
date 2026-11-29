@@ -1,10 +1,13 @@
 model Exercise {
-  exercise_id      String           @id @default(cuid()) 
+  exercise_id      String            @id @default(cuid())
+  code             String            @unique
   title            String
   description      String?
   target_area      String?
   difficulty_level Difficulty_Level?
   duration_sec     Int?
+  instructions     String?
+  safety_note      String?
 
   recommendations Exercise_Recomendation[]
   exercise_logs   Exercise_Log[]

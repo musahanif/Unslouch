@@ -12,6 +12,8 @@ model User {
   created_at                 DateTime       @default(now())
   updated_at                 DateTime       @updatedAt
 
+  exercise_guidance_restricted Boolean @default(false)
+
   devices                    Device[]
   calibrations               Calibration[]
   sessions                   Session[]

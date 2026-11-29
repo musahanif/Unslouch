@@ -27,6 +27,10 @@ import {
   userSessionRoutes,
 } from "./modules/sessions/session.routes.js";
 import telemetryRoutes from "./modules/telemetry/telemetry.routes.js";
+import {
+  exerciseRoutes,
+  recommendationRoutes,
+} from "./modules/exercises/exercise.routes.js";
 
 const app = express();
 
@@ -64,6 +68,7 @@ const swaggerOptions = {
     "./src/modules/calibrations/calibration.routes.js",
     "./src/modules/sessions/session.routes.js",
     "./src/modules/telemetry/telemetry.routes.js",
+    "./src/modules/exercises/exercise.routes.js",
   ],
 };
 
@@ -92,6 +97,9 @@ app.use("/api/device",firmwareCalibrationRoutes);
 app.use("/api/sessions", protectUserRoutesFromCsrf, userSessionRoutes);
 app.use("/api/device", firmwareSessionRoutes);
 app.use("/api/telemetry", telemetryRoutes);
+app.use("/api/exercises", protectUserRoutesFromCsrf, exerciseRoutes);
+app.use("/api/exercise-recommendations", protectUserRoutesFromCsrf, recommendationRoutes);
+
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
