@@ -37,7 +37,7 @@ const char* FIRMWARE_VERSION = "1.1.0";
 const char* CALIBRATION_ALGO_VERSION = "unslouch-calib-v1";
 
 // Local backend URL used when not overridden by provisioning.
-const char* DEFAULT_API_BASE_URL = "http://192.168.1.10:5001";
+const char* DEFAULT_API_BASE_URL = "https://unslouch.duckdns.org";
 
 // Physical BOOT button on most ESP32 dev boards (GPIO 0, active LOW) to enter
 // Wi-Fi change / re-provisioning mode.
