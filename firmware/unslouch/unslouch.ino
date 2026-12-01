@@ -4,6 +4,7 @@
 
 #include <Wire.h>
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 #include <Preferences.h>
@@ -59,6 +60,7 @@ String wifiPassword;
 String deviceId;
 String deviceSecret;
 String apiBaseUrl;
+String pendingClaimToken;
 
 const uint8_t MPU_ADDR = 0x68;        // sensor I2C address (AD0 to GND)
 const uint32_t SAMPLE_MS = 50;        // 50 ms between readings = exactly 20 Hz
@@ -207,6 +209,7 @@ void loadStoredConfig() {
   deviceId = preferences.getString("deviceId", "");
   deviceSecret = preferences.getString("deviceSecret", "");
   apiBaseUrl = preferences.getString("apiBaseUrl", DEFAULT_API_BASE_URL);
+  pendingClaimToken = preferences.getString("claimToken", "");
   preferences.end();
 
   if (apiBaseUrl.length() == 0) {
@@ -226,6 +229,7 @@ void saveActiveProvisioning(
   preferences.putString("wifiPass", nextPass);
   preferences.putString("deviceId", nextDeviceId);
   preferences.putString("deviceSecret", nextDeviceSecret);
+  preferences.remove("claimToken");
   if (nextApiBaseUrl.length() > 0) {
     preferences.putString("apiBaseUrl", nextApiBaseUrl);
   }
@@ -235,9 +239,44 @@ void saveActiveProvisioning(
   wifiPassword = nextPass;
   deviceId = nextDeviceId;
   deviceSecret = nextDeviceSecret;
+  pendingClaimToken = "";
   if (nextApiBaseUrl.length() > 0) {
     apiBaseUrl = nextApiBaseUrl;
   }
+}
+
+void savePendingClaimProvisioning(
+  const String& nextSsid,
+  const String& nextPass,
+  const String& nextClaimToken,
+  const String& nextApiBaseUrl
+) {
+  preferences.begin("unslouch", false);
+  preferences.putString("wifiSsid", nextSsid);
+  preferences.putString("wifiPass", nextPass);
+  preferences.putString("claimToken", nextClaimToken);
+  preferences.remove("deviceId");
+  preferences.remove("deviceSecret");
+  if (nextApiBaseUrl.length() > 0) {
+    preferences.putString("apiBaseUrl", nextApiBaseUrl);
+  }
+  preferences.end();
+
+  wifiSsid = nextSsid;
+  wifiPassword = nextPass;
+  pendingClaimToken = nextClaimToken;
+  deviceId = "";
+  deviceSecret = "";
+  if (nextApiBaseUrl.length() > 0) {
+    apiBaseUrl = nextApiBaseUrl;
+  }
+}
+
+void clearPendingClaimToken() {
+  preferences.begin("unslouch", false);
+  preferences.remove("claimToken");
+  preferences.end();
+  pendingClaimToken = "";
 }
 
 bool connectWiFiWith(const String& ssid, const String& pass, uint32_t timeoutMs = 15000) {
@@ -296,6 +335,19 @@ String deviceAuthorizationHeader() {
   return deviceAuthorizationHeaderFor(deviceId, deviceSecret);
 }
 
+bool beginApiHttp(
+  HTTPClient& http,
+  WiFiClient& plainClient,
+  WiFiClientSecure& secureClient,
+  const String& url
+) {
+  if (url.startsWith("https://")) {
+    secureClient.setInsecure();
+    return http.begin(secureClient, url);
+  }
+  return http.begin(plainClient, url);
+}
+
 bool verifyBackendDeviceAuth(
   const String& baseUrl,
   const String& id,
@@ -305,8 +357,13 @@ bool verifyBackendDeviceAuth(
     return false;
   }
 
+  WiFiClient plainClient;
+  WiFiClientSecure secureClient;
   HTTPClient http;
-  http.begin(baseUrl + "/api/device/me");
+  if (!beginApiHttp(http, plainClient, secureClient, baseUrl + "/api/device/me")) {
+    Serial.println("Failed to initialize HTTP client for verifyBackendDeviceAuth.");
+    return false;
+  }
   http.addHeader("Authorization", deviceAuthorizationHeaderFor(id, secret));
   http.setTimeout(10000);
 
@@ -315,6 +372,9 @@ bool verifyBackendDeviceAuth(
   http.end();
 
   Serial.printf("Verify device auth (%s) -> HTTP %d\n", id.c_str(), statusCode);
+  if (statusCode < 0) {
+    Serial.printf("HTTP transport error: %s\n", http.errorToString(statusCode).c_str());
+  }
 
   if (statusCode != 200) {
     Serial.println(responseBody);
@@ -349,16 +409,24 @@ bool claimDeviceWithBackend(
   String reqBody;
   serializeJson(reqDoc, reqBody);
 
+  WiFiClient plainClient;
+  WiFiClientSecure secureClient;
   HTTPClient http;
-  http.begin(baseUrl + "/api/device/claim");
+  if (!beginApiHttp(http, plainClient, secureClient, baseUrl + "/api/device/claim")) {
+    outErrorMessage = "Failed to initialize HTTPS/HTTP client (" + baseUrl + ").";
+    return false;
+  }
   http.addHeader("Content-Type", "application/json");
-  http.setTimeout(10000);
+  http.setTimeout(15000);
 
   const int statusCode = http.POST(reqBody);
   const String responseBody = http.getString();
   http.end();
 
   Serial.printf("Claim device (%s) -> HTTP %d\n", serial.c_str(), statusCode);
+  if (statusCode < 0) {
+    Serial.printf("HTTP transport error: %s\n", http.errorToString(statusCode).c_str());
+  }
 
   DynamicJsonDocument resDoc(1024);
   const DeserializationError parseErr = deserializeJson(resDoc, responseBody);
@@ -631,36 +699,16 @@ void processBleProvisioningPayload() {
     return;
   }
 
+  // Hand off HTTPS claim/verification to Wi-Fi-only boot mode so BLE frees ~100 KB DRAM
+  // before mbedTLS connects to https:// endpoints.
   if (useClaimFlow) {
-    notifyBleStatus("CLAIMING", "", "Claiming band ownership with backend...");
-    Serial.printf("Free heap before backend claim: %u bytes\n", ESP.getFreeHeap());
-    String claimErr;
-    if (!claimDeviceWithBackend(
-          nextApiBaseUrl,
-          expectedSerial,
-          nextClaimToken,
-          nextDeviceId,
-          nextDeviceSecret,
-          claimErr
-        )) {
-      WiFi.disconnect(true);
-      notifyBleStatus("ERROR", "CLAIM_FAILED", claimErr);
-      return;
-    }
+    notifyBleStatus("CLAIMING", "", "Wi-Fi joined! Restarting to claim band over HTTPS...");
+    savePendingClaimProvisioning(nextSsid, nextPass, nextClaimToken, nextApiBaseUrl);
+    notifyBleStatus("SUCCESS", "", "Wi-Fi verified! Completing cloud claim...");
   } else {
-    notifyBleStatus("AUTHENTICATING", "", "Authenticating device with backend...");
-    Serial.printf("Free heap before backend auth: %u bytes\n", ESP.getFreeHeap());
-    if (!verifyBackendDeviceAuth(nextApiBaseUrl, nextDeviceId, nextDeviceSecret)) {
-      WiFi.disconnect(true);
-      notifyBleStatus("ERROR", "AUTH_FAILED", "Backend rejected device credentials.");
-      return;
-    }
+    saveActiveProvisioning(nextSsid, nextPass, nextDeviceId, nextDeviceSecret, nextApiBaseUrl);
+    notifyBleStatus("SUCCESS", "", "Wi-Fi updated! Reconnecting in Wi-Fi mode.");
   }
-
-  // Persist to NVS only after Wi-Fi and backend claim/authentication succeed.
-  saveActiveProvisioning(nextSsid, nextPass, nextDeviceId, nextDeviceSecret, nextApiBaseUrl);
-  updateDeviceInfoCharacteristic();
-  notifyBleStatus("SUCCESS", "", "Provisioning complete. Restarting in Wi-Fi mode.");
 
   delay(600);
   stopBleProvisioning();
@@ -729,8 +777,12 @@ ActiveSessionInfo getActiveSession() {
     return result;
   }
 
+  WiFiClient plainClient;
+  WiFiClientSecure secureClient;
   HTTPClient http;
-  http.begin(apiBaseUrl + "/api/device/sessions/active");
+  if (!beginApiHttp(http, plainClient, secureClient, apiBaseUrl + "/api/device/sessions/active")) {
+    return result;
+  }
   http.addHeader("Authorization", deviceAuthorizationHeader());
   http.setTimeout(10000);
 
@@ -799,8 +851,12 @@ bool getNextCalibrationCommand(CalibrationCommand& outCommand) {
     return false;
   }
 
+  WiFiClient plainClient;
+  WiFiClientSecure secureClient;
   HTTPClient http;
-  http.begin(apiBaseUrl + "/api/device/calibration-requests/next");
+  if (!beginApiHttp(http, plainClient, secureClient, apiBaseUrl + "/api/device/calibration-requests/next")) {
+    return false;
+  }
   http.addHeader("Authorization", deviceAuthorizationHeader());
   http.setTimeout(10000);
 
@@ -893,8 +949,12 @@ bool submitCalibrationResult(
   String body;
   serializeJson(document, body);
 
+  WiFiClient plainClient;
+  WiFiClientSecure secureClient;
   HTTPClient http;
-  http.begin(apiBaseUrl + "/api/device/calibrations");
+  if (!beginApiHttp(http, plainClient, secureClient, apiBaseUrl + "/api/device/calibrations")) {
+    return false;
+  }
   http.addHeader("Content-Type", "application/json");
   http.addHeader("Authorization", deviceAuthorizationHeader());
   http.setTimeout(10000);
@@ -926,8 +986,12 @@ void reportCalibrationFailure(const String& commandId) {
     return;
   }
 
+  WiFiClient plainClient;
+  WiFiClientSecure secureClient;
   HTTPClient http;
-  http.begin(apiBaseUrl + "/api/device/calibration-requests/" + commandId + "/fail");
+  if (!beginApiHttp(http, plainClient, secureClient, apiBaseUrl + "/api/device/calibration-requests/" + commandId + "/fail")) {
+    return;
+  }
   http.addHeader("Content-Type", "application/json");
   http.addHeader("Authorization", deviceAuthorizationHeader());
   http.setTimeout(5000);
@@ -1160,8 +1224,12 @@ bool uploadOneQueuedBatch() {
       const String body = file.readString();
       file.close();
 
+      WiFiClient plainClient;
+      WiFiClientSecure secureClient;
       HTTPClient http;
-      http.begin(apiBaseUrl + "/api/telemetry/batches");
+      if (!beginApiHttp(http, plainClient, secureClient, apiBaseUrl + "/api/telemetry/batches")) {
+        return false;
+      }
       http.addHeader("Content-Type", "application/json");
       http.addHeader("Authorization", deviceAuthorizationHeader());
       http.setTimeout(10000);
@@ -1201,9 +1269,13 @@ bool finalizeSession(const String& sessionId) {
     return false;
   }
 
+  WiFiClient plainClient;
+  WiFiClientSecure secureClient;
   HTTPClient http;
   const String url = apiBaseUrl + "/api/device/sessions/" + sessionId + "/finalize";
-  http.begin(url);
+  if (!beginApiHttp(http, plainClient, secureClient, url)) {
+    return false;
+  }
   http.addHeader("Authorization", deviceAuthorizationHeader());
   http.setTimeout(10000);
 
@@ -1418,6 +1490,46 @@ void setup() {
   writeReg(0x1B, 0x08);                 // gyroscope range +-500 deg/s
 
   loadStoredConfig();
+
+  // Complete a queued cloud claim after rebooting out of BLE mode so mbedTLS
+  // has full Wi-Fi-only heap (~150+ KB) for HTTPS requests.
+  if (!hasStoredCredentials() && pendingClaimToken.length() > 0 && wifiSsid.length() > 0) {
+    Serial.println("Completing pending cloud claim in Wi-Fi-only mode...");
+    WiFi.mode(WIFI_STA);
+    connectWiFi();
+
+    if (WiFi.status() == WL_CONNECTED) {
+      Serial.printf("Free heap before backend claim: %u bytes\n", ESP.getFreeHeap());
+      String claimedId;
+      String claimedSecret;
+      String claimErr;
+      bool claimed = false;
+      for (int attempt = 1; attempt <= 3 && !claimed; attempt++) {
+        claimed = claimDeviceWithBackend(
+          apiBaseUrl,
+          DEVICE_SERIAL_NUMBER,
+          pendingClaimToken,
+          claimedId,
+          claimedSecret,
+          claimErr
+        );
+        if (!claimed && attempt < 3) {
+          delay(1000);
+        }
+      }
+
+      if (claimed) {
+        saveActiveProvisioning(wifiSsid, wifiPassword, claimedId, claimedSecret, apiBaseUrl);
+        Serial.printf("Device claimed! deviceId=%s\n", deviceId.c_str());
+      } else {
+        Serial.printf("Pending cloud claim failed: %s\n", claimErr.c_str());
+        clearPendingClaimToken();
+      }
+    } else {
+      Serial.println("Wi-Fi reconnect failed during pending claim; returning to BLE provisioning.");
+      clearPendingClaimToken();
+    }
+  }
 
   // Note: Do not sample GPIO 0 (BOOT) at startup—GPIO 0 is a strapping pin for
   // the ESP32 ROM bootloader. Use the 3-second BOOT hold in loop() instead.

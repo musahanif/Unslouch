@@ -258,7 +258,7 @@ export function PairingFlow() {
 
       // Confirm band shows up online on the backend, then go straight to Calibration.
       setWaitingOnline(true);
-      const pollUntil = Date.now() + 8_000;
+      const pollUntil = Date.now() + 18_000;
       let sawOnline = false;
       while (Date.now() < pollUntil) {
         try {
