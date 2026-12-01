@@ -141,7 +141,21 @@ export function ExercisesHubView() {
               </Link>
             </div>
 
-            {!hasCompletedSession ? (
+            {restricted ? (
+              <div className="glass-card" style={{ gap: 8 }}>
+                <p className="row__title">Exercise Recommendations Paused</p>
+                <p className="t-sub">
+                  Personalized exercise recommendations and guided logging are
+                  currently paused in your profile settings.
+                </p>
+                <Link
+                  href="/settings/profile"
+                  className="app-btn app-btn--secondary app-btn--48"
+                >
+                  Open Profile Settings
+                </Link>
+              </div>
+            ) : !hasCompletedSession ? (
               <div className="glass-card glass-card--danger" style={{ gap: 10 }}>
                 <div className="split-row">
                   <p className="row__title">Complete a Session First</p>
@@ -156,20 +170,6 @@ export function ExercisesHubView() {
                   className="app-btn app-btn--primary app-btn--48"
                 >
                   Start Posture Session
-                </Link>
-              </div>
-            ) : restricted ? (
-              <div className="glass-card" style={{ gap: 8 }}>
-                <p className="row__title">Exercise Guidance Restricted</p>
-                <p className="t-sub">
-                  Personalized exercise recommendations are currently turned off
-                  in your profile. You can manage this in Edit Profile.
-                </p>
-                <Link
-                  href="/settings/profile"
-                  className="app-btn app-btn--secondary app-btn--48"
-                >
-                  Open Profile Settings
                 </Link>
               </div>
             ) : latestByExercise.length === 0 ? (

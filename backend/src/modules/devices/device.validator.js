@@ -38,6 +38,36 @@ const pairDeviceSchema = z
   })
   .strict();
 
+const createClaimTokenSchema = z
+  .object({
+    serialNumber: z
+      .string()
+      .trim()
+      .min(4)
+      .max(100)
+      .transform((value) => value.toUpperCase()),
+    setupCode: z.string().trim().min(6).max(128),
+  })
+  .strict();
+
+const deviceClaimSchema = z
+  .object({
+    serialNumber: z
+      .string()
+      .trim()
+      .min(4)
+      .max(100)
+      .transform((value) => value.toUpperCase()),
+    claimToken: z
+      .string()
+      .trim()
+      .min(32)
+      .max(128)
+      .regex(/^[A-Za-z0-9_-]+$/, "Claim token format is invalid"),
+    firmwareVersion: z.string().trim().min(1).max(100).optional(),
+  })
+  .strict();
+
 const heartbeatSchema = z
   .object({
     batteryLevel: z.number().int().min(0).max(100).optional(),
@@ -65,6 +95,18 @@ const activatePendingCredentialSchema = z
 
 export const validatePairDevice = validate(
   pairDeviceSchema,
+  "body",
+  "validatedBody",
+);
+
+export const validateCreateClaimToken = validate(
+  createClaimTokenSchema,
+  "body",
+  "validatedBody",
+);
+
+export const validateDeviceClaim = validate(
+  deviceClaimSchema,
   "body",
   "validatedBody",
 );

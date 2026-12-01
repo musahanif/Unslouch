@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { env } from "./config/env.js";
 import { corsOptions } from "./config/cors.js";
 import cookieParser from "cookie-parser";
 
@@ -34,48 +35,51 @@ import {
 import { alertRoutes } from "./modules/alerts/alert.routes.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 //swagger opt
-const swaggerOptions = {
-  definition: {
-    openapi: "3.0.0",
-    info: {
-      title: "UnSlouch API",
-      version: "1.0.0",
-      description: "API documentation for UnSlouch backend",
-    },
-    components: {
-      securitySchemes: {
-        cookieAuth: {
-          type: "apiKey",
-          in: "cookie",
-          name: "unslouch_token",
-          description:
-            "HTTP-only session cookie set by /api/auth/login or /api/auth/register.",
-        },
-        deviceAuth: {
-          type: "apiKey",
-          in: "header",
-          name: "Authorization",
-          description: "Use: Device <deviceId>.<deviceSecret>",
+if (env.NODE_ENV !== "production") {
+  const swaggerOptions = {
+    definition: {
+      openapi: "3.0.0",
+      info: {
+        title: "UnSlouch API",
+        version: "1.0.0",
+        description: "API documentation for UnSlouch backend",
+      },
+      components: {
+        securitySchemes: {
+          cookieAuth: {
+            type: "apiKey",
+            in: "cookie",
+            name: "unslouch_token",
+            description:
+              "HTTP-only session cookie set by /api/auth/login or /api/auth/register.",
+          },
+          deviceAuth: {
+            type: "apiKey",
+            in: "header",
+            name: "Authorization",
+            description: "Use: Device <deviceId>.<deviceSecret>",
+          },
         },
       },
     },
-  },
 
-  apis: [
-    "./src/modules/auth/auth.routes.js",
-    "./src/modules/devices/device.routes.js",
-    "./src/modules/calibrations/calibration.routes.js",
-    "./src/modules/sessions/session.routes.js",
-    "./src/modules/telemetry/telemetry.routes.js",
-    "./src/modules/exercises/exercise.routes.js",
-    "./src/modules/alerts/alert.routes.js",
-  ],
-};
+    apis: [
+      "./src/modules/auth/auth.routes.js",
+      "./src/modules/devices/device.routes.js",
+      "./src/modules/calibrations/calibration.routes.js",
+      "./src/modules/sessions/session.routes.js",
+      "./src/modules/telemetry/telemetry.routes.js",
+      "./src/modules/exercises/exercise.routes.js",
+      "./src/modules/alerts/alert.routes.js",
+    ],
+  };
 
-const swaggerSpecs = swaggerJsdoc(swaggerOptions);
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
+  const swaggerSpecs = swaggerJsdoc(swaggerOptions);
+  app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpecs));
+}
 
 app.disable("x-powered-by");
 app.use(cors(corsOptions));

@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getActiveCalibration } from "@/lib/api/calibration-api";
-import { listDevices, rotateDeviceCredential } from "@/lib/api/pair-api";
+import {
+  listDevices,
+  rotateDeviceCredential,
+  unpairDevice,
+} from "@/lib/api/pair-api";
 import { TopBar } from "@/components/shell/TopBar";
 import { useAuth } from "@/providers/AuthProvider";
 import type { Calibration, DeviceCredential, PairedDevice } from "@/types/api";
@@ -15,6 +19,12 @@ export function ManageDeviceView() {
   const [devices, setDevices] = useState<PairedDevice[]>([]);
   const [calibration, setCalibration] = useState<Calibration | null>(null);
   const [rotatedCred, setRotatedCred] = useState<DeviceCredential | null>(null);
+  const [confirmUnpair, setConfirmUnpair] = useState(false);
+  const [unpairing, setUnpairing] = useState(false);
+  const [unpairedResult, setUnpairedResult] = useState<{
+    serialNumber: string;
+    setupCode: string;
+  } | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [loading, setLoading] = useState(true);
   const [rotating, setRotating] = useState(false);
@@ -86,6 +96,31 @@ export function ManageDeviceView() {
     }
   };
 
+  const handleUnpair = async () => {
+    if (!primary) return;
+    setUnpairing(true);
+    try {
+      const res = await unpairDevice(primary.device_id);
+      setUnpairedResult({
+        serialNumber: primary.serial_number,
+        setupCode: res.setupCode,
+      });
+      setDevices((prev) =>
+        prev.filter((d) => d.device_id !== primary.device_id),
+      );
+      setCalibration(null);
+      setRotatedCred(null);
+      setConfirmUnpair(false);
+      toast("Band unpaired. A fresh setup code was issued.");
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : "Could not unpair device.",
+      );
+    } finally {
+      setUnpairing(false);
+    }
+  };
+
   return (
     <section className="screen">
       <div className="content" style={{ gap: 14 }}>
@@ -93,6 +128,56 @@ export function ManageDeviceView() {
 
         {loading ? (
           <p className="t-sub">Loading paired devices...</p>
+        ) : unpairedResult ? (
+          <div className="glass-card glass-card--dark" style={{ gap: 12 }}>
+            <p className="t-caps">BAND UNPAIRED</p>
+            <p className="row__title" style={{ color: "var(--white)" }}>
+              {unpairedResult.serialNumber} Released
+            </p>
+            <p className="t-14-white">
+              Ownership and active device credentials were revoked. When powered
+              on near Wi-Fi, your ESP32 automatically clears saved credentials
+              and returns to Bluetooth pairing mode.
+            </p>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 6,
+                padding: "12px 14px",
+                borderRadius: 14,
+                background: "rgba(255, 255, 255, 0.08)",
+                border: "1px solid rgba(255, 219, 189, 0.3)",
+              }}
+            >
+              <p className="t-caps">NEW ONE-TIME SETUP CODE</p>
+              <p
+                className="row__title"
+                style={{ wordBreak: "break-all", fontSize: 18, letterSpacing: "0.04em" }}
+              >
+                {unpairedResult.setupCode}
+              </p>
+              <p className="row__sub">
+                Save this code to re-pair {unpairedResult.serialNumber} to this
+                or another account.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="app-btn app-btn--secondary app-btn--48"
+              onClick={async () => {
+                await navigator.clipboard.writeText(
+                  `SERIAL=${unpairedResult.serialNumber}\nSETUP_CODE=${unpairedResult.setupCode}`,
+                );
+                toast("Serial & new setup code copied.");
+              }}
+            >
+              Copy New Setup Code
+            </button>
+            <Link href="/pairing" className="app-btn app-btn--primary app-btn--48">
+              Pair Band Again
+            </Link>
+          </div>
         ) : !primary ? (
           <div className="empty-state">
             <p className="t-body-bold">No Paired Device</p>
@@ -205,12 +290,42 @@ export function ManageDeviceView() {
               </div>
             )}
 
-            <Link
-              href="/preview/device-unpaired"
-              className="app-btn app-btn--danger app-btn--48"
-            >
-              Unpair Device (Demo Preview)
-            </Link>
+            {confirmUnpair ? (
+              <div className="glass-card glass-card--danger" style={{ gap: 10 }}>
+                <p className="row__title">Unpair {primary.serial_number}?</p>
+                <p className="t-sub">
+                  Your past posture sessions stay saved. The device credential
+                  is revoked immediately, a fresh setup code is issued, and the
+                  ESP32 automatically resets into Bluetooth mode on next poll.
+                </p>
+                <div className="btn-row">
+                  <button
+                    type="button"
+                    className="app-btn app-btn--secondary app-btn--48"
+                    disabled={unpairing}
+                    onClick={() => setConfirmUnpair(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="app-btn app-btn--danger app-btn--48"
+                    disabled={unpairing}
+                    onClick={() => void handleUnpair()}
+                  >
+                    {unpairing ? "Unpairing..." : "Confirm Unpair"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="app-btn app-btn--danger app-btn--48"
+                onClick={() => setConfirmUnpair(true)}
+              >
+                Unpair Device
+              </button>
+            )}
           </>
         )}
       </div>

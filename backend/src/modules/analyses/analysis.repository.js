@@ -48,6 +48,7 @@ export const analysisRepository = {
             start_offset_ms: "asc",
           },
           select: {
+            session_analysis_window_id: true,
             start_offset_ms: true,
             label: true,
             activity: true,

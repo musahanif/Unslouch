@@ -2,16 +2,22 @@ import { Router } from "express";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { authenticate } from "../../middlewares/authMiddleware.js";
 import { authenticateDevice } from "../../middlewares/deviceAuthMiddleware.js";
+import { createRateLimiter } from "../../middlewares/rateLimitMiddleware.js";
 import {
+  claimDeviceWithToken,
+  createClaimToken,
   getCurrentDevice,
   getDevice,
   heartbeat,
   listDevices,
   pairDevice,
   rotateDeviceCredential,
-  activatePendingCredential
+  activatePendingCredential,
+  unpairDevice,
 } from "./device.controller.js";
 import {
+  validateCreateClaimToken,
+  validateDeviceClaim,
   validateDeviceIdParam,
   validateHeartbeat,
   validatePairDevice,
@@ -20,6 +26,13 @@ import {
 
 const userDeviceRoutes = Router();
 const firmwareDeviceRoutes = Router();
+
+const claimRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  keyPrefix: "device-claim",
+  message: "Too many device pairing attempts. Please try again shortly.",
+});
 
 /**
  * @swagger
@@ -74,6 +87,48 @@ userDeviceRoutes.post(
   authenticate,
   validatePairDevice,
   asyncHandler(pairDevice),
+);
+
+/**
+ * @swagger
+ * /api/devices/claim-tokens:
+ *   post:
+ *     summary: Validate device setup details and issue a short-lived single-use claim token (does not claim ownership until the device phones home)
+ *     tags: [User Devices]
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - serialNumber
+ *               - setupCode
+ *             properties:
+ *               serialNumber:
+ *                 type: string
+ *               setupCode:
+ *                 type: string
+ *                 minLength: 6
+ *                 maxLength: 128
+ *     responses:
+ *       201:
+ *         description: Claim token issued successfully (expires in 5 minutes)
+ *       400:
+ *         description: Request validation failed
+ *       401:
+ *         description: Invalid device pairing details or authentication required
+ *       409:
+ *         description: Device has already been paired
+ */
+userDeviceRoutes.post(
+  "/claim-tokens",
+  claimRateLimiter,
+  authenticate,
+  validateCreateClaimToken,
+  asyncHandler(createClaimToken),
 );
 
 /**
@@ -163,8 +218,78 @@ userDeviceRoutes.post(
   asyncHandler(rotateDeviceCredential),
 );
 
+/**
+ * @swagger
+ * /api/devices/{deviceId}/unpair:
+ *   post:
+ *     summary: Release device ownership, revoke active device credentials, and issue a fresh setup code for future pairing
+ *     tags: [User Devices]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: deviceId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Device unpaired successfully and fresh setupCode issued
+ *       401:
+ *         description: Authentication required
+ *       404:
+ *         description: Device not found or not owned by user
+ *       409:
+ *         description: Active or finishing session must be stopped before unpairing
+ */
+userDeviceRoutes.post(
+  "/:deviceId/unpair",
+  authenticate,
+  validateDeviceIdParam,
+  asyncHandler(unpairDevice),
+);
+
 
 //Firmware Device Route
+
+/**
+ * @swagger
+ * /api/device/claim:
+ *   post:
+ *     summary: Claim ownership of a device from the physical hardware using a single-use claim token and receive its device secret directly
+ *     tags: [Firmware Devices]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - serialNumber
+ *               - claimToken
+ *             properties:
+ *               serialNumber:
+ *                 type: string
+ *               claimToken:
+ *                 type: string
+ *               firmwareVersion:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Device claimed and secret issued directly to hardware
+ *       400:
+ *         description: Request validation failed
+ *       401:
+ *         description: Claim token is invalid, expired, or already used
+ *       409:
+ *         description: Device has already been paired
+ */
+firmwareDeviceRoutes.post(
+  "/claim",
+  claimRateLimiter,
+  validateDeviceClaim,
+  asyncHandler(claimDeviceWithToken),
+);
 
 /**
  * @swagger

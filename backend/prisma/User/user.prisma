@@ -25,4 +25,5 @@ model User {
   password_reset_token       PasswordResetToken?
 
   calibration_commands    CalibrationCommand[]
+  claim_tokens            DeviceClaimToken[]
 }

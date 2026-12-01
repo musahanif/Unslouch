@@ -323,18 +323,24 @@ export function SessionSummaryView({ sessionId }: { sessionId: string }) {
           <div className="glass-card" style={{ gap: 10 }}>
             <p className="t-caps">POSTURE TIMELINE (TAP A WINDOW)</p>
             <div className="timeline">
-              {analysis.windows.slice(0, 30).map((win) => {
+              {analysis.windows.slice(0, 30).map((win, idx) => {
                 const cls = win.is_unfavorable
                   ? "tl--slouch"
                   : win.activity === "BENDING"
                     ? "tl--bend"
                     : "tl--good";
-                const active =
-                  selectedWindow?.session_analysis_window_id ===
-                  win.session_analysis_window_id;
+                const windowKey =
+                  win.session_analysis_window_id ??
+                  `${win.start_offset_ms}-${idx}`;
+                const active = Boolean(
+                  selectedWindow &&
+                    selectedWindow.start_offset_ms === win.start_offset_ms &&
+                    selectedWindow.session_analysis_window_id ===
+                      win.session_analysis_window_id,
+                );
                 return (
                   <button
-                    key={win.session_analysis_window_id}
+                    key={windowKey}
                     type="button"
                     className={`tl ${cls}${active ? " is-active" : ""}`}
                     aria-label={`${formatLabelName(win.label)} at ${Math.round(win.start_offset_ms / 1000)}s`}

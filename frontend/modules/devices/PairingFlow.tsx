@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { API_URL } from "@/lib/api/client";
-import { listDevices, pairDevice } from "@/lib/api/pair-api";
+import { createClaimToken, listDevices } from "@/lib/api/pair-api";
 import {
   isWebBluetoothSupported,
   parseDeviceQrPayload,
@@ -14,10 +14,20 @@ import {
 import { QrScanner } from "@/components/elements/QrScanner";
 import { TopBar } from "@/components/shell/TopBar";
 import { useAuth } from "@/providers/AuthProvider";
-import type { DeviceCredential, PairedDevice } from "@/types/api";
+import type { PairedDevice } from "@/types/api";
 
 type Step = 1 | 2 | 3;
 type InputTab = "scan" | "manual";
+
+type PendingTarget = {
+  deviceId: string;
+  serialNumber: string;
+  deviceModel: string | null;
+  setupPin?: string;
+  isOwnedUpdate: boolean;
+  claimToken?: string;
+  claimExpiresAtMs?: number;
+};
 
 export function PairingFlow() {
   const router = useRouter();
@@ -35,11 +45,9 @@ export function PairingFlow() {
   const [step1Error, setStep1Error] = useState<string | null>(null);
   const [step1Busy, setStep1Busy] = useState(false);
 
-  // Kept strictly in component memory for secure one-time provisioning handoff.
-  const [verifiedDevice, setVerifiedDevice] = useState<PairedDevice | null>(
-    null,
-  );
-  const [credential, setCredential] = useState<DeviceCredential | null>(null);
+  // Keeps pairing target & short-lived claim token in memory only (no deviceSecret in browser).
+  const [targetDevice, setTargetDevice] = useState<PendingTarget | null>(null);
+  const [waitingOnline, setWaitingOnline] = useState(false);
 
   // Step 2: Wi-Fi credentials
   const [wifiSsid, setWifiSsid] = useState("");
@@ -96,8 +104,12 @@ export function PairingFlow() {
             return;
           }
 
-          setVerifiedDevice(existingOwned);
-          setCredential(null);
+          setTargetDevice({
+            deviceId: existingOwned.device_id,
+            serialNumber: existingOwned.serial_number,
+            deviceModel: existingOwned.device_model,
+            isOwnedUpdate: true,
+          });
           setStep(2);
           toast(`Verified ${existingOwned.serial_number}. Enter Wi-Fi details.`);
           return;
@@ -108,15 +120,23 @@ export function PairingFlow() {
           return;
         }
 
-        const res = await pairDevice(normalizedSerial, secondVal);
-        setVerifiedDevice(res.device);
-        setCredential(res.credential);
-        setOwnedDevices((prev) => [res.device, ...prev]);
+        const res = await createClaimToken(normalizedSerial, secondVal);
+        setTargetDevice({
+          deviceId: res.device.device_id,
+          serialNumber: res.device.serial_number,
+          deviceModel: res.device.device_model,
+          setupPin: secondVal,
+          isOwnedUpdate: false,
+          claimToken: res.claimToken,
+          claimExpiresAtMs: new Date(res.expiresAt).getTime(),
+        });
         setStep(2);
-        toast(`Paired ${res.device.serial_number}. Now enter Wi-Fi settings.`);
+        toast(
+          `Verified ${res.device.serial_number}. Enter Wi-Fi to claim via Bluetooth.`,
+        );
       } catch (err) {
         setStep1Error(
-          err instanceof Error ? err.message : "Could not verify or pair device.",
+          err instanceof Error ? err.message : "Could not verify device details.",
         );
       } finally {
         setStep1Busy(false);
@@ -172,15 +192,15 @@ export function PairingFlow() {
   };
 
   const handleBleProvision = async () => {
-    if (!verifiedDevice) return;
+    if (!targetDevice) return;
     setBleError(null);
     setBleStatus(null);
     setBleBusy(true);
 
     try {
-      const targetSerial = verifiedDevice.serial_number;
+      const targetSerial = targetDevice.serialNumber;
       const finalStatus = await provisionDeviceOverBle(
-        (deviceInfo) => {
+        async (deviceInfo) => {
           // Safety check: abort immediately if selected BLE device does not match our verified serial.
           if (
             deviceInfo.serialNumber.trim().toUpperCase() !==
@@ -191,29 +211,88 @@ export function PairingFlow() {
             );
           }
 
+          let activeClaimToken = targetDevice.claimToken;
+          if (!targetDevice.isOwnedUpdate) {
+            const needsRefresh =
+              !activeClaimToken ||
+              !targetDevice.claimExpiresAtMs ||
+              targetDevice.claimExpiresAtMs - Date.now() < 60_000;
+            if (needsRefresh && targetDevice.setupPin) {
+              const refreshed = await createClaimToken(
+                targetSerial,
+                targetDevice.setupPin,
+              );
+              activeClaimToken = refreshed.claimToken;
+              setTargetDevice((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      claimToken: refreshed.claimToken,
+                      claimExpiresAtMs: new Date(refreshed.expiresAt).getTime(),
+                    }
+                  : prev,
+              );
+            }
+          }
+
           const isLoopback =
             API_URL.includes("localhost") || API_URL.includes("127.0.0.1");
 
           return {
             serialNumber: targetSerial,
+            ...(targetDevice.setupPin ? { setupPin: targetDevice.setupPin } : {}),
             wifiSsid: wifiSsid.trim(),
             wifiPassword,
-            ...(credential
-              ? {
-                  deviceId: credential.deviceId,
-                  deviceSecret: credential.secret,
-                }
+            ...(!targetDevice.isOwnedUpdate && activeClaimToken
+              ? { claimToken: activeClaimToken }
               : {}),
             ...(isLoopback ? {} : { apiBaseUrl: API_URL }),
           };
         },
         (status) => setBleStatus(status),
+        40_000,
       );
 
       setBleStatus(finalStatus);
       setBleDone(true);
-      toast("Band connected to Wi-Fi and verified with backend!");
+
+      // Confirm band shows up online on the backend, then go straight to Calibration.
+      setWaitingOnline(true);
+      const pollUntil = Date.now() + 8_000;
+      let sawOnline = false;
+      while (Date.now() < pollUntil) {
+        try {
+          const devRes = await listDevices();
+          setOwnedDevices(devRes.devices);
+          const matched = devRes.devices.find(
+            (d) => d.serial_number.toUpperCase() === targetSerial.toUpperCase(),
+          );
+          if (
+            matched?.last_seen_at &&
+            Date.now() - new Date(matched.last_seen_at).getTime() <= 30_000
+          ) {
+            sawOnline = true;
+            break;
+          }
+        } catch {
+          // Retry briefly while ESP32 finishes rebooting into Wi-Fi mode.
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, 1000));
+      }
+      setWaitingOnline(false);
+
+      toast(
+        sawOnline
+          ? "Band claimed & online! Continuing to calibration..."
+          : "Band claimed! Continuing to calibration...",
+      );
+      router.replace("/calibration");
     } catch (err) {
+      setWaitingOnline(false);
+      // Allow retrying on the next Bluetooth attempt with a freshly issued claim token.
+      setTargetDevice((prev) =>
+        prev ? { ...prev, claimToken: undefined, claimExpiresAtMs: undefined } : prev,
+      );
       setBleError(
         err instanceof Error
           ? err.message
@@ -373,47 +452,18 @@ export function PairingFlow() {
           </>
         )}
 
-        {step === 2 && verifiedDevice && (
+        {step === 2 && targetDevice && (
           <>
-            {credential && (
-              <div className="glass-card glass-card--dark" style={{ gap: 8 }}>
-                <p className="t-caps">DEVICE CLAIMED · ONE-TIME CREDENTIAL</p>
-                <p className="t-14-white">
-                  <strong>{verifiedDevice.serial_number}</strong> is now paired
-                  to your account. Copy this secret if needed — it will be sent
-                  over Bluetooth in the next step.
-                </p>
-                <p className="t-hint" style={{ wordBreak: "break-all" }}>
-                  ID: {credential.deviceId}
-                  <br />
-                  Secret: {credential.secret}
-                </p>
-                <button
-                  type="button"
-                  className="app-btn app-btn--secondary app-btn--48"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(
-                      `DEVICE_ID=${credential.deviceId}\nDEVICE_SECRET=${credential.secret}`,
-                    );
-                    toast("One-time credentials copied.");
-                  }}
-                >
-                  Copy One-Time Credentials
-                </button>
-              </div>
-            )}
-
             <form
               className="glass-card"
               onSubmit={handleWifiContinue}
               noValidate
             >
               <p className="t-caps">
-                WI-FI CREDENTIALS FOR {verifiedDevice.serial_number}
+                WI-FI CREDENTIALS FOR {targetDevice.serialNumber}
               </p>
               <p className="t-sub">
-                Enter the 2.4 GHz Wi-Fi network your band will use to upload
-                posture telemetry.
+                Enter your 2.4 GHz Wi-Fi network
               </p>
               <div className="field">
                 <label className="field__label" htmlFor="wifi-ssid">
@@ -461,7 +511,7 @@ export function PairingFlow() {
           </>
         )}
 
-        {step === 3 && verifiedDevice && (
+        {step === 3 && targetDevice && (
           <>
             <div
               className={`center-row${bleDone ? "" : " is-scanning"}`}
@@ -509,7 +559,7 @@ export function PairingFlow() {
             </div>
 
             <div className="glass-card" style={{ gap: 10 }}>
-              <p className="t-caps">CONNECT TO {verifiedDevice.serial_number}</p>
+              <p className="t-caps">CONNECT TO {targetDevice.serialNumber}</p>
               <p className="t-sub">
                 Hold the ESP32 <strong>BOOT</strong> button for 3 seconds if it is
                 not already in BLE mode. Clicking below opens Chrome/Edge&apos;s
@@ -521,7 +571,7 @@ export function PairingFlow() {
               {bleStatus && (
                 <div className="pill-row">
                   <span
-                    className={`pill ${
+                    className={`pill pill--banner ${
                       bleStatus.status === "SUCCESS"
                         ? "pill--green"
                         : "pill--peach"
@@ -571,9 +621,12 @@ export function PairingFlow() {
               <button
                 type="button"
                 className="app-btn app-btn--primary"
+                disabled={waitingOnline}
                 onClick={() => router.push("/calibration")}
               >
-                Continue to Calibration
+                {waitingOnline
+                  ? "Checking Band Online Status..."
+                  : "Continue to Calibration"}
               </button>
             )}
 

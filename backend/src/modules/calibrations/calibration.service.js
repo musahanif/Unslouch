@@ -1,9 +1,10 @@
 import { AppError } from "../../utils/AppError.js";
 import { deviceRepository } from "../devices/device.repository.js";
+import { sessionRepository } from "../sessions/session.repository.js";
 import { calibrationRepository } from "./calibration.repository.js";
 
 const CALIBRATION_COMMAND_LIFETIME_MS = 5 * 60 * 1000;
-const MAX_STANDARD_DEVIATION_DEG = 1.5;
+const MAX_STANDARD_DEVIATION_DEG = 3.0;
 
 export const calibrationService = {
   async requestCalibration(userId, deviceId, options) {
@@ -11,6 +12,14 @@ export const calibrationService = {
 
     if (!device) {
       throw new AppError("Device was not found", 404);
+    }
+
+    const openSession = await sessionRepository.findOpenForDevice(deviceId);
+    if (openSession) {
+      throw new AppError(
+        "Stop the active posture session before calibrating this device",
+        409,
+      );
     }
 
     await calibrationRepository.expirePendingForDevice(deviceId);

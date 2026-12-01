@@ -9,10 +9,11 @@ import {
   requestCalibration,
 } from "@/lib/api/calibration-api";
 import { getDevice, listDevices } from "@/lib/api/pair-api";
+import { listSessions } from "@/lib/api/session-api";
 import { ProgressRing } from "@/components/shell/ProgressRing";
 import { TopBar } from "@/components/shell/TopBar";
 import { useAuth } from "@/providers/AuthProvider";
-import type { Calibration, PairedDevice } from "@/types/api";
+import type { Calibration, PairedDevice, Session } from "@/types/api";
 
 type Phase = "intro" | "waiting" | "interrupted" | "complete";
 const DEVICE_ONLINE_WINDOW_MS = 20_000;
@@ -25,6 +26,7 @@ export function CalibrationFlow() {
     null,
   );
   const [calibration, setCalibration] = useState<Calibration | null>(null);
+  const [openSession, setOpenSession] = useState<Session | null>(null);
   const [phase, setPhase] = useState<Phase>("intro");
   const [interruptReason, setInterruptReason] = useState<string>(
     "Calibration was interrupted by movement or disconnection.",
@@ -43,13 +45,21 @@ export function CalibrationFlow() {
     setCheckingHardware(true);
     setError(null);
     try {
-      const [devRes, calRes] = await Promise.all([
+      const [devRes, calRes, sessRes] = await Promise.all([
         getDevice(deviceId),
         getActiveCalibration(deviceId),
+        listSessions(20),
       ]);
       const now = Date.now();
       setSelectedDevice(devRes.device);
       setCalibration(calRes.calibration);
+      setOpenSession(
+        sessRes.sessions.find(
+          (s) =>
+            s.device_id === deviceId &&
+            (s.status === "ACTIVE" || s.status === "FINISHING"),
+        ) ?? null,
+      );
       setCheckedAtMs(now);
 
       const seenMs = devRes.device.last_seen_at
@@ -83,9 +93,19 @@ export function CalibrationFlow() {
           setSelectedDeviceId(first.device_id);
           setSelectedDevice(first);
           setCheckedAtMs(Date.now());
-          const calRes = await getActiveCalibration(first.device_id);
+          const [calRes, sessRes] = await Promise.all([
+            getActiveCalibration(first.device_id),
+            listSessions(20),
+          ]);
           if (active) {
             setCalibration(calRes.calibration);
+            setOpenSession(
+              sessRes.sessions.find(
+                (s) =>
+                  s.device_id === first.device_id &&
+                  (s.status === "ACTIVE" || s.status === "FINISHING"),
+              ) ?? null,
+            );
           }
         }
       } catch (err) {
@@ -139,7 +159,7 @@ export function CalibrationFlow() {
           ) {
             if (latestCmd.status === "CANCELLED") {
               setInterruptReason(
-                "Calibration was interrupted due to movement (>1.5° stability variance) or sensor error. Keep still and retry.",
+                "Calibration was interrupted due to movement (>3.0° stability variance) or an MPU6050 sensor read error. Keep still and verify sensor wiring.",
               );
               setPhase("interrupted");
               return;
@@ -177,7 +197,17 @@ export function CalibrationFlow() {
                 "Hardware disconnected or offline while waiting for calibration. Check band power & Wi-Fi.",
               );
               setPhase("interrupted");
+              return;
             }
+          }
+
+          if (nextSec >= 30) {
+            setInterruptReason(
+              latestCmd?.last_delivered_at
+                ? "Band picked up the calibration request but did not finish submitting within 30s. Check Arduino Serial Monitor and retry."
+                : "Band did not pick up the calibration command within 30s. Check Arduino Serial Monitor (send STATUS) for queued batches or errors, then retry.",
+            );
+            setPhase("interrupted");
           }
         });
 
@@ -522,19 +552,41 @@ export function CalibrationFlow() {
           </div>
         )}
 
+        {openSession && (
+          <div className="glass-card glass-card--warn" style={{ gap: 8 }}>
+            <p className="row__title">Active Session Running</p>
+            <p className="row__sub">
+              The band pauses calibration while a session is {openSession.status}.
+              Stop your active session first, then return here to calibrate.
+            </p>
+            <Link
+              href={
+                openSession.status === "ACTIVE"
+                  ? "/live-session"
+                  : `/sessions/${openSession.session_id}`
+              }
+              className="app-btn app-btn--secondary app-btn--48"
+            >
+              Go to Active Session
+            </Link>
+          </div>
+        )}
+
         {error && <p className="field-error">{error}</p>}
 
         <button
           type="button"
           className="app-btn app-btn--primary"
-          disabled={busy || checkingHardware || !hardwareOnline}
+          disabled={busy || checkingHardware || !hardwareOnline || Boolean(openSession)}
           onClick={handleStartCalibration}
         >
           {busy
             ? "Sending Command..."
-            : hardwareOnline
-              ? "Start Calibration"
-              : "Band Offline — Recheck Above"}
+            : openSession
+              ? "Stop Active Session First"
+              : hardwareOnline
+                ? "Start Calibration"
+                : "Band Offline — Recheck Above"}
         </button>
       </div>
     </section>

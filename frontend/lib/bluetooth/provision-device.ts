@@ -8,12 +8,14 @@ export type BleDeviceInfo = {
   provisioned: boolean;
   deviceId: string;
   firmwareVersion?: string;
+  popRequired?: boolean;
   mode?: string;
 };
 
 export type BleProvisionStatus =
   | "READY"
   | "CONNECTING_WIFI"
+  | "CLAIMING"
   | "AUTHENTICATING"
   | "SUCCESS"
   | "ERROR";
@@ -27,8 +29,10 @@ export type BleStatusPayload = {
 
 export type ProvisionPayload = {
   serialNumber: string;
+  setupPin?: string;
   wifiSsid: string;
   wifiPassword: string;
+  claimToken?: string;
   deviceId?: string;
   deviceSecret?: string;
   apiBaseUrl?: string;
@@ -133,7 +137,7 @@ function decodeDataView(view: DataView | undefined): string {
 }
 
 export async function provisionDeviceOverBle(
-  buildPayload: (info: BleDeviceInfo) => ProvisionPayload,
+  buildPayload: (info: BleDeviceInfo) => ProvisionPayload | Promise<ProvisionPayload>,
   onStatus: (status: BleStatusPayload) => void,
   timeoutMs = 30_000,
 ): Promise<BleStatusPayload> {
@@ -192,7 +196,7 @@ export async function provisionDeviceOverBle(
       );
     }
 
-    const payload = buildPayload(info);
+    const payload = await buildPayload(info);
 
     return await new Promise<BleStatusPayload>((resolve, reject) => {
       let settled = false;

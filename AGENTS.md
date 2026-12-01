@@ -81,8 +81,9 @@ All user routes require cookie authentication unless explicitly public.
 | Sign in/out | `POST /api/auth/login`, `POST /api/auth/logout` | Creates/clears HTTP-only cookie |
 | Current user | `GET /api/auth/me` | Restores app state after refresh |
 | Reset password | `POST /api/auth/password-reset/request`, `POST /api/auth/password-reset` | Sends/uses single-use reset-link token |
-| Pair device | `POST /api/devices/pair` | Uses serial number + setup code; receives secret only once |
-| List/manage devices | `/api/devices/*` | Display owner devices, status, credential rotation as implemented |
+| Pair device (legacy) | `POST /api/devices/pair` | Uses serial number + setup code; receives secret only once |
+| Issue claim token | `POST /api/devices/claim-tokens` | Validates serial number + setup code without claiming; issues 5-min single-use `claimToken` |
+| List/manage devices | `/api/devices/*` | Display owner devices, status, credential rotation, and unpair (`POST /api/devices/:deviceId/unpair`) |
 | Request/calibration | `/api/devices/:deviceId/calibration*` | User requests baseline; device submits result |
 | Start session | `POST /api/sessions` | Requires owned, active, calibrated device |
 | List/details | `GET /api/sessions`, `GET /api/sessions/:sessionId` | Show history/status |
@@ -91,10 +92,11 @@ All user routes require cookie authentication unless explicitly public.
 
 ### Firmware-facing API
 
-Every endpoint below requires device authentication, never a user cookie.
+Every endpoint below requires device authentication (`Authorization: Device ...`), except `POST /api/device/claim` which authenticates via a single-use `claimToken`.
 
 | Firmware goal | Endpoint | Required behavior |
 | --- | --- | --- |
+| Claim device | `POST /api/device/claim` | Validates `serialNumber` + single-use `claimToken`; claims ownership and returns `deviceId` + `secret` directly to firmware |
 | Check work | `GET /api/device/sessions/active` | Returns active/finishing session or `null`; firmware polls only between batches |
 | Upload telemetry | `POST /api/telemetry/batches` | JSON batch; `201` new, `200` safe duplicate, `4xx` requires diagnostic handling |
 | Flush session | `POST /api/device/sessions/:sessionId/finalize` | Call only when LittleFS queue is empty |

@@ -1,0 +1,16 @@
+model DeviceClaimToken {
+  device_claim_token_id String    @id @default(cuid())
+  user_id               String
+  device_id             String
+  serial_number         String
+  token_hash            String    @unique
+  expires_at            DateTime
+  used_at               DateTime?
+  created_at            DateTime  @default(now())
+
+  user   User   @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  device Device @relation(fields: [device_id], references: [device_id], onDelete: Cascade)
+
+  @@index([user_id, device_id])
+  @@index([expires_at])
+}

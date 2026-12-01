@@ -35,6 +35,7 @@ model Device {
   calibration_commands  CalibrationCommand[]
   sessions              Session[]
   raw_sensor_batches    RawSensorBatch[]
+  claim_tokens          DeviceClaimToken[]
 
   @@index([user_id])
 }

@@ -28,6 +28,11 @@ const uint32_t LIVE_STATUS_INTERVAL_MS = 1000; // backend enforces >= 750 ms thr
 // ---------- device & backend configuration ----------
 // Match the serial number provisioned in the backend database (provision-device.js).
 const char* DEVICE_SERIAL_NUMBER = "UNSLOUCH-001";
+
+// Optional local Proof-of-Possession PIN matching QR / provision-device.js.
+// Leave "" in dev to skip local PIN comparison, or set to require matching setupCode over BLE.
+const char* DEVICE_SETUP_PIN = "";
+const int BLE_MAX_PIN_ATTEMPTS = 5;
 const char* FIRMWARE_VERSION = "1.1.0";
 const char* CALIBRATION_ALGO_VERSION = "unslouch-calib-v1";
 
@@ -67,7 +72,7 @@ const uint32_t CALIBRATION_RETRY_COOLDOWN_MS = 3000;
 const uint32_t CLOCK_RETRY_MS = 30000;
 
 const int MAX_CALIBRATION_SAMPLES = 1000;
-const float CALIB_MAX_STD_DEV_DEG = 1.5f;
+const float CALIB_MAX_STD_DEV_DEG = 3.0f;
 
 struct SensorSample {
   uint32_t offsetMs;
@@ -138,6 +143,8 @@ uint32_t calibrationFailedAt = 0;
 // BLE provisioning state
 bool provisioningMode = false;
 bool bleClientConnected = false;
+int blePinFailedAttempts = 0;
+int consecutiveAuthFailures = 0;
 volatile bool blePayloadPending = false;
 String bleIncomingPayload = "";
 BLEServer* bleServer = nullptr;
@@ -317,6 +324,75 @@ bool verifyBackendDeviceAuth(
   return true;
 }
 
+bool claimDeviceWithBackend(
+  const String& baseUrl,
+  const String& serial,
+  const String& claimToken,
+  String& outDeviceId,
+  String& outDeviceSecret,
+  String& outErrorMessage
+) {
+  outDeviceId = "";
+  outDeviceSecret = "";
+  outErrorMessage = "";
+
+  if (WiFi.status() != WL_CONNECTED || serial.length() == 0 || claimToken.length() == 0) {
+    outErrorMessage = "Wi-Fi or claim token unavailable.";
+    return false;
+  }
+
+  DynamicJsonDocument reqDoc(384);
+  reqDoc["serialNumber"] = serial;
+  reqDoc["claimToken"] = claimToken;
+  reqDoc["firmwareVersion"] = FIRMWARE_VERSION;
+
+  String reqBody;
+  serializeJson(reqDoc, reqBody);
+
+  HTTPClient http;
+  http.begin(baseUrl + "/api/device/claim");
+  http.addHeader("Content-Type", "application/json");
+  http.setTimeout(10000);
+
+  const int statusCode = http.POST(reqBody);
+  const String responseBody = http.getString();
+  http.end();
+
+  Serial.printf("Claim device (%s) -> HTTP %d\n", serial.c_str(), statusCode);
+
+  DynamicJsonDocument resDoc(1024);
+  const DeserializationError parseErr = deserializeJson(resDoc, responseBody);
+
+  if (statusCode != 200 && statusCode != 201) {
+    Serial.println(responseBody);
+    if (!parseErr && !resDoc["message"].isNull()) {
+      outErrorMessage = resDoc["message"].as<String>();
+    } else if (statusCode < 0) {
+      outErrorMessage = "Could not reach backend (" + baseUrl + ").";
+    } else {
+      outErrorMessage = "Backend claim failed (HTTP " + String(statusCode) + ").";
+    }
+    return false;
+  }
+
+  if (parseErr) {
+    outErrorMessage = "Could not parse backend claim response.";
+    return false;
+  }
+
+  outDeviceId = resDoc["data"]["credential"]["deviceId"] | "";
+  outDeviceSecret = resDoc["data"]["credential"]["secret"] | "";
+  outDeviceId.trim();
+  outDeviceSecret.trim();
+
+  if (outDeviceId.length() == 0 || outDeviceSecret.length() == 0) {
+    outErrorMessage = "Backend claim response omitted device credential.";
+    return false;
+  }
+
+  return true;
+}
+
 // ---------- BLE Provisioning Callbacks & Helpers ----------
 class ProvisionServerCallbacks : public BLEServerCallbacks {
   void onConnect(BLEServer* server) override {
@@ -359,6 +435,7 @@ void updateDeviceInfoCharacteristic() {
   doc["provisioned"] = hasStoredCredentials();
   doc["deviceId"] = deviceId;
   doc["firmwareVersion"] = FIRMWARE_VERSION;
+  doc["popRequired"] = String(DEVICE_SETUP_PIN).length() > 0;
   doc["mode"] = provisioningMode ? "PROVISIONING" : "NORMAL";
 
   String json;
@@ -394,6 +471,7 @@ void startBleProvisioning() {
   }
 
   provisioningMode = true;
+  blePinFailedAttempts = 0;
   blePayloadPending = false;
   bleIncomingPayload = "";
 
@@ -488,13 +566,32 @@ void processBleProvisioningPayload() {
     return;
   }
 
+  String expectedPin = String(DEVICE_SETUP_PIN);
+  expectedPin.trim();
+  if (expectedPin.length() > 0) {
+    if (blePinFailedAttempts >= BLE_MAX_PIN_ATTEMPTS) {
+      notifyBleStatus("ERROR", "PIN_LOCKED", "Too many invalid setup PIN attempts. Restart provisioning.");
+      return;
+    }
+    String nextSetupPin = doc["setupPin"] | "";
+    nextSetupPin.trim();
+    if (nextSetupPin != expectedPin) {
+      blePinFailedAttempts++;
+      notifyBleStatus("ERROR", "INVALID_SETUP_PIN", "Setup PIN did not match this band.");
+      return;
+    }
+    blePinFailedAttempts = 0;
+  }
+
   String nextSsid = doc["wifiSsid"] | "";
   String nextPass = doc["wifiPassword"] | "";
+  String nextClaimToken = doc["claimToken"] | "";
   String nextDeviceId = doc["deviceId"] | "";
   String nextDeviceSecret = doc["deviceSecret"] | "";
   String nextApiBaseUrl = doc["apiBaseUrl"] | apiBaseUrl;
 
   nextSsid.trim();
+  nextClaimToken.trim();
   nextDeviceId.trim();
   nextDeviceSecret.trim();
   nextApiBaseUrl.trim();
@@ -502,21 +599,29 @@ void processBleProvisioningPayload() {
     nextApiBaseUrl = apiBaseUrl;
   }
 
-  // In Wi-Fi-change mode on an already-paired device, allow omitting deviceId/deviceSecret
-  // to keep existing backend credentials while switching Wi-Fi networks.
-  if (nextDeviceId.length() == 0 && nextDeviceSecret.length() == 0 &&
-      deviceId.length() > 0 && deviceSecret.length() > 0) {
-    nextDeviceId = deviceId;
-    nextDeviceSecret = deviceSecret;
+  if (nextSsid.length() == 0) {
+    notifyBleStatus("ERROR", "MISSING_FIELDS", "wifiSsid is required.");
+    return;
   }
 
-  if (nextSsid.length() == 0 || nextDeviceId.length() == 0 || nextDeviceSecret.length() == 0) {
-    notifyBleStatus(
-      "ERROR",
-      "MISSING_FIELDS",
-      "wifiSsid, deviceId, and deviceSecret are required."
-    );
-    return;
+  // In Wi-Fi-change mode on an already-paired device, allow omitting claimToken
+  // and keeping existing NVS credentials while switching Wi-Fi networks.
+  const bool useClaimFlow = nextClaimToken.length() > 0;
+  if (!useClaimFlow) {
+    if (nextDeviceId.length() == 0 && nextDeviceSecret.length() == 0 &&
+        deviceId.length() > 0 && deviceSecret.length() > 0) {
+      nextDeviceId = deviceId;
+      nextDeviceSecret = deviceSecret;
+    }
+
+    if (nextDeviceId.length() == 0 || nextDeviceSecret.length() == 0) {
+      notifyBleStatus(
+        "ERROR",
+        "MISSING_FIELDS",
+        "claimToken (or existing device credentials) and wifiSsid are required."
+      );
+      return;
+    }
   }
 
   notifyBleStatus("CONNECTING_WIFI", "", "Connecting to Wi-Fi network...");
@@ -526,15 +631,33 @@ void processBleProvisioningPayload() {
     return;
   }
 
-  notifyBleStatus("AUTHENTICATING", "", "Authenticating device with backend...");
-  Serial.printf("Free heap before backend auth: %u bytes\n", ESP.getFreeHeap());
-  if (!verifyBackendDeviceAuth(nextApiBaseUrl, nextDeviceId, nextDeviceSecret)) {
-    WiFi.disconnect(true);
-    notifyBleStatus("ERROR", "AUTH_FAILED", "Backend rejected device credentials.");
-    return;
+  if (useClaimFlow) {
+    notifyBleStatus("CLAIMING", "", "Claiming band ownership with backend...");
+    Serial.printf("Free heap before backend claim: %u bytes\n", ESP.getFreeHeap());
+    String claimErr;
+    if (!claimDeviceWithBackend(
+          nextApiBaseUrl,
+          expectedSerial,
+          nextClaimToken,
+          nextDeviceId,
+          nextDeviceSecret,
+          claimErr
+        )) {
+      WiFi.disconnect(true);
+      notifyBleStatus("ERROR", "CLAIM_FAILED", claimErr);
+      return;
+    }
+  } else {
+    notifyBleStatus("AUTHENTICATING", "", "Authenticating device with backend...");
+    Serial.printf("Free heap before backend auth: %u bytes\n", ESP.getFreeHeap());
+    if (!verifyBackendDeviceAuth(nextApiBaseUrl, nextDeviceId, nextDeviceSecret)) {
+      WiFi.disconnect(true);
+      notifyBleStatus("ERROR", "AUTH_FAILED", "Backend rejected device credentials.");
+      return;
+    }
   }
 
-  // Persist to NVS only after both Wi-Fi and backend authentication succeed.
+  // Persist to NVS only after Wi-Fi and backend claim/authentication succeed.
   saveActiveProvisioning(nextSsid, nextPass, nextDeviceId, nextDeviceSecret, nextApiBaseUrl);
   updateDeviceInfoCharacteristic();
   notifyBleStatus("SUCCESS", "", "Provisioning complete. Restarting in Wi-Fi mode.");
@@ -618,8 +741,21 @@ ActiveSessionInfo getActiveSession() {
   if (statusCode != 200) {
     Serial.printf("Could not retrieve active session -> HTTP %d\n", statusCode);
     Serial.println(responseBody);
+    if (statusCode == 401) {
+      consecutiveAuthFailures++;
+      if (consecutiveAuthFailures >= 2) {
+        Serial.println("Device unpaired or credential revoked (HTTP 401 x2). Clearing credentials and restarting into BLE mode...");
+        preferences.begin("unslouch", false);
+        preferences.clear();
+        preferences.end();
+        delay(300);
+        ESP.restart();
+      }
+    }
     return result;
   }
+
+  consecutiveAuthFailures = 0;
 
   DynamicJsonDocument document(2048);
   if (deserializeJson(document, responseBody)) {
@@ -675,8 +811,21 @@ bool getNextCalibrationCommand(CalibrationCommand& outCommand) {
   if (statusCode != 200) {
     Serial.printf("Could not check calibration requests -> HTTP %d\n", statusCode);
     Serial.println(responseBody);
+    if (statusCode == 401) {
+      consecutiveAuthFailures++;
+      if (consecutiveAuthFailures >= 2) {
+        Serial.println("Device unpaired or credential revoked (HTTP 401 x2). Clearing credentials and restarting into BLE mode...");
+        preferences.begin("unslouch", false);
+        preferences.clear();
+        preferences.end();
+        delay(300);
+        ESP.restart();
+      }
+    }
     return false;
   }
+
+  consecutiveAuthFailures = 0;
 
   DynamicJsonDocument document(1536);
   if (deserializeJson(document, responseBody)) {
@@ -716,8 +865,10 @@ bool submitCalibrationResult(
   float baselinePitch,
   float baselineRoll,
   float pitchStdDev,
-  float rollStdDev
+  float rollStdDev,
+  bool& outPermanentRejection
 ) {
+  outPermanentRejection = false;
   connectWiFi();
   if (WiFi.status() != WL_CONNECTED) {
     return false;
@@ -756,6 +907,10 @@ bool submitCalibrationResult(
 
   if (statusCode == 200 || statusCode == 201) {
     return true;
+  }
+
+  if (statusCode >= 400 && statusCode < 500) {
+    outPermanentRejection = true;
   }
 
   Serial.println(responseBody);
@@ -846,12 +1001,14 @@ void handleCalibrationStep() {
     }
 
     calibrationState = CALIB_SUBMITTING;
+    bool permanentRejection = false;
     const bool accepted = submitCalibrationResult(
       pendingCalibration,
       baselinePitch,
       baselineRoll,
       pitchStdDev,
-      rollStdDev
+      rollStdDev,
+      permanentRejection
     );
 
     if (accepted) {
@@ -860,6 +1017,10 @@ void handleCalibrationStep() {
       calibrationState = CALIB_IDLE;
     } else {
       Serial.println("Calibration submission failed.");
+      if (permanentRejection) {
+        reportCalibrationFailure(pendingCalibration.commandId);
+      }
+      pendingCalibration.commandId = "";
       calibrationState = CALIB_FAILED;
       calibrationFailedAt = millis();
     }
@@ -1019,6 +1180,12 @@ bool uploadOneQueuedBatch() {
       }
 
       Serial.println(responseBody);
+      if (statusCode == 400 || statusCode == 404 || statusCode == 409) {
+        Serial.printf("Discarding permanently rejected batch %s (HTTP %d).\n", path.c_str(), statusCode);
+        if (LittleFS.remove(path) && queuedBatchCountCache > 0) {
+          queuedBatchCountCache--;
+        }
+      }
       return false;
     }
     file = root.openNextFile();
@@ -1092,10 +1259,11 @@ bool checkReprovisionTrigger(bool canEnterNow) {
 
     if (cmd == "STATUS") {
       Serial.printf(
-        "Status -> serial=%s, provisioned=%s, deviceId=%s, wifi=%d, calibState=%d, queued=%d\n",
+        "Status -> serial=%s, provisioned=%s, deviceId=%s, api=%s, wifi=%d, calibState=%d, queued=%d\n",
         DEVICE_SERIAL_NUMBER,
         hasStoredCredentials() ? "yes" : "no",
         deviceId.c_str(),
+        apiBaseUrl.c_str(),
         (int)WiFi.status(),
         (int)calibrationState,
         queuedBatchCountCache

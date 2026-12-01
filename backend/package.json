@@ -8,6 +8,7 @@
     "test:watch": "dotenv -e .env.test -- jest --runInBand --watch",
     "test:coverage": "dotenv -e .env.test -- jest --runInBand --forceExit --coverage",
     "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
     "postinstall": "prisma skills sync || exit 0",
     "worker:analysis": "node src/workers/analysisWorker.js"
   },

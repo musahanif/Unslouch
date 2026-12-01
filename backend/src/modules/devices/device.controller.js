@@ -11,6 +11,29 @@ export const pairDevice = async (req, res) => {
   });
 };
 
+export const createClaimToken = async (req, res) => {
+  const data = await deviceService.createClaimToken(
+    req.user.user_id,
+    req.validatedBody,
+  );
+
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: "Device claim token issued",
+    data,
+  });
+};
+
+export const claimDeviceWithToken = async (req, res) => {
+  const data = await deviceService.claimWithToken(req.validatedBody);
+
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: "Device claimed successfully",
+    data,
+  });
+};
+
 export const listDevices = async (req, res) =>
   sendSuccess(res, {
     message: "Devices retrieved successfully",
@@ -65,4 +88,13 @@ export const activatePendingCredential = async (req, res) =>
         req.validatedBody.secret,
       ),
     },
+  });
+
+export const unpairDevice = async (req, res) =>
+  sendSuccess(res, {
+    message: "Device unpaired successfully",
+    data: await deviceService.unpair(
+      req.user.user_id,
+      req.validatedParams.deviceId,
+    ),
   });

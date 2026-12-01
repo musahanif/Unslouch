@@ -73,7 +73,7 @@ const firmwareCalibrationRoutes = Router();
  *       404:
  *         description: Device not found or not owned by user
  *       409:
- *         description: A calibration request is already pending for this device
+ *         description: Calibration request already pending or an active session is running on this device
  */
 userCalibrationRoutes.post(
   "/:deviceId/calibration-requests",

@@ -30,6 +30,7 @@ export async function clearDatabase() {
   await db.session.deleteMany();
   await db.calibration.deleteMany();
   await db.calibrationCommand.deleteMany();
+  await db.deviceClaimToken.deleteMany();
   await db.device.deleteMany();
   await db.emailVerificationOtp.deleteMany();
   await db.passwordResetToken.deleteMany();

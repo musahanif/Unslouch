@@ -6,7 +6,7 @@ export function Landing() {
   return (
     <section className="screen screen--welcome">
       <img
-        className="ring"
+        className="welcome-ring"
         src="/assets/welcome-ring-outer.svg"
         width={356}
         height={356}
@@ -14,7 +14,7 @@ export function Landing() {
         style={{ left: -154, top: 150 }}
       />
       <img
-        className="ring"
+        className="welcome-ring"
         src="/assets/welcome-ring-inner.svg"
         width={316}
         height={316}
@@ -22,7 +22,7 @@ export function Landing() {
         style={{ left: -134, top: 170 }}
       />
       <img
-        className="ring"
+        className="welcome-ring"
         src="/assets/welcome-ring-outer.svg"
         width={356}
         height={356}
@@ -30,7 +30,7 @@ export function Landing() {
         style={{ left: 191, top: -100 }}
       />
       <img
-        className="ring"
+        className="welcome-ring"
         src="/assets/welcome-ring-small.svg"
         width={291}
         height={291}

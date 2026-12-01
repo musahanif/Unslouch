@@ -34,6 +34,7 @@ export function ExerciseDetailView({ exerciseId }: { exerciseId: string }) {
   const [exercise, setExercise] = useState<Exercise | null>(null);
   const [recommendation, setRecommendation] =
     useState<ExerciseRecommendation | null>(null);
+  const [restricted, setRestricted] = useState(false);
   const [safetyNotice, setSafetyNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +50,7 @@ export function ExerciseDetailView({ exerciseId }: { exerciseId: string }) {
         if (!active) return;
 
         setSafetyNotice(recRes.safetyNotice || catRes.safetyNotice);
+        setRestricted(recRes.restricted);
         const found =
           catRes.exercises.find(
             (e) => e.exercise_id === exerciseId || e.code === exerciseId,
@@ -180,9 +182,22 @@ export function ExerciseDetailView({ exerciseId }: { exerciseId: string }) {
           ))}
         </div>
 
-        <Link href={playHref} className="app-btn app-btn--primary">
-          Start Guided Timer
-        </Link>
+        {restricted ? (
+          <div className="glass-card glass-card--warn" style={{ gap: 8 }}>
+            <p className="row__title">Guided Exercises Paused</p>
+            <p className="row__sub">
+              Exercise recommendations and guided completion logging are currently
+              paused in your Profile Settings.
+            </p>
+            <Link href="/settings/profile" className="app-btn app-btn--secondary app-btn--48">
+              Open Profile Settings
+            </Link>
+          </div>
+        ) : (
+          <Link href={playHref} className="app-btn app-btn--primary">
+            Start Guided Timer
+          </Link>
+        )}
       </div>
     </section>
   );
