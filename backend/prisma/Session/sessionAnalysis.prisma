@@ -1,0 +1,42 @@
+model SessionAnalysis {
+  session_analysis_id  String          @id @default(cuid())
+  session_id           String          @unique
+
+  status               Analysis_Status @default(PENDING)
+  model_version        String?
+
+  window_count         Int?
+  slouch_percent       Float?
+  percent_by_label     Json?
+
+  attempt_count        Int             @default(0)
+  processing_started_at DateTime?
+  completed_at         DateTime?
+  error_message        String?
+
+  created_at           DateTime        @default(now())
+  updated_at           DateTime        @updatedAt
+
+  session              Session         @relation(fields: [session_id], references: [session_id], onDelete: Cascade)
+  windows              SessionAnalysisWindow[]
+
+  @@index([status, created_at])
+}
+
+model SessionAnalysisWindow {
+  session_analysis_window_id String          @id @default(cuid())
+  session_analysis_id        String
+
+  start_offset_ms            Int
+  label                      String
+  activity                   Detected_activity
+  is_unfavorable             Boolean
+  confidence                 Float
+
+  created_at                 DateTime        @default(now())
+
+  analysis                   SessionAnalysis @relation(fields: [session_analysis_id], references: [session_analysis_id], onDelete: Cascade)
+
+  @@unique([session_analysis_id, start_offset_ms])
+  @@index([session_analysis_id, start_offset_ms])
+}

@@ -1,0 +1,43 @@
+enum SCOLIOSIS_TYPE {
+  THORACIC
+  LUMBAR
+  S_CURVE
+}
+
+enum Session_Status {
+  ACTIVE
+  FINISHING
+  PROCESSING
+  COMPLETED
+  FAILED
+  INCOMPLETE
+  ABORTED
+}
+
+enum Detected_activity {
+  SITTING
+  STANDING
+  WALKING
+  BENDING
+}
+
+enum Difficulty_Level {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum Calibration_Command_Status {
+  PENDING
+  PROCESSING
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum Analysis_Status {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
